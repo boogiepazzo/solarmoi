@@ -65,6 +65,9 @@ h1,h2,h3{margin:0;font-weight:650;letter-spacing:-.01em}
 .seg button.on{background:var(--em-bg);color:var(--em);box-shadow:0 0 0 1px var(--em) inset}
 .seg button:hover:not(.on){color:var(--text)}
 .iconbtn{width:2.25rem;height:2.25rem;display:grid;place-items:center;border-radius:.65rem;border:1px solid var(--border);background:var(--card2);color:var(--muted);transition:.2s}
+.iconbtn[disabled]{opacity:.35;pointer-events:none}
+.photo{width:100%;height:clamp(12rem,26vh,20rem);object-fit:cover;border-radius:.7rem;display:block}
+.photo.none{display:grid;place-items:center;background:var(--card2);color:var(--muted);border:1px dashed var(--border2);font-size:.85rem}
 .iconbtn:hover{color:var(--text);border-color:var(--border2);transform:translateY(-1px)}
 .badge{display:inline-flex;align-items:center;gap:.4rem;padding:.3rem .65rem;border-radius:2rem;font-size:.72rem;font-weight:700;letter-spacing:.04em;white-space:nowrap;border:1px solid transparent}
 .badge.live{background:var(--em-bg);color:var(--em);border-color:var(--em)}
@@ -101,9 +104,9 @@ main{padding:clamp(.8rem,1.6vw,1.8rem) clamp(.8rem,2vw,2rem) 3rem;max-width:3600
 .pagehead .sp{margin-left:auto;display:flex;flex-wrap:wrap;gap:.5rem;align-items:center}
 .grid{display:grid;gap:.85rem}
 .kpis{grid-template-columns:repeat(2,1fr);margin-bottom:.85rem}
-@media (min-width:700px){.kpis{grid-template-columns:repeat(3,1fr)}.kpis.k4,.kpis.k8{grid-template-columns:repeat(4,1fr)}}
+@media (min-width:700px){.kpis{grid-template-columns:repeat(3,1fr)}.kpis.k4{grid-template-columns:repeat(4,1fr)}}
 @media (min-width:1150px){.kpis{grid-template-columns:repeat(5,1fr)}}
-@media (min-width:1900px){.kpis{grid-template-columns:repeat(9,1fr)}.kpis.k8{grid-template-columns:repeat(8,1fr)}}
+@media (min-width:2300px){.kpis{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:1fr}}
 .two{grid-template-columns:repeat(auto-fit,minmax(min(100%,30rem),1fr));margin-bottom:.85rem}
 .card{background:var(--card);border:1px solid var(--border);border-radius:var(--r);padding:1rem;box-shadow:var(--shadow);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);min-width:0}
 .card h3{font-size:.95rem;display:flex;align-items:center;gap:.5rem;flex-wrap:wrap}
@@ -120,12 +123,19 @@ main{padding:clamp(.8rem,1.6vw,1.8rem) clamp(.8rem,2vw,2rem) 3rem;max-width:3600
 .b-em{background:var(--em-bg);color:var(--em)}.b-am{background:var(--am-bg);color:var(--am)}.b-cy{background:var(--cy-bg);color:var(--cy)}.b-rd{background:var(--rd-bg);color:var(--rd)}.b-vi{background:var(--vi-bg);color:var(--vi)}.b-mu{background:var(--card2);color:var(--muted)}
 .chartbox{position:relative;height:clamp(15rem,30vh,26rem)}
 .chartbox.tall{height:clamp(19rem,42vh,34rem)}
+.fleetcharts{grid-template-columns:repeat(auto-fit,minmax(min(100%,30rem),1fr));margin-bottom:.85rem}
+@media (min-width:1500px){.fleetcharts{grid-template-columns:2fr 2fr minmax(16rem,1fr)}}
+.donutc{position:absolute;inset:0;display:grid;place-content:center;text-align:center;pointer-events:none}
+.donutc b{font-size:2rem;line-height:1}.donutc small{color:var(--muted);font-size:.74rem}
+.stlist button{display:flex;justify-content:space-between;align-items:center;width:100%;background:none;border:0;border-top:1px solid var(--border);padding:.5rem .2rem;border-radius:.3rem;transition:background .15s}
+.stlist button:hover,.stlist button.on{background:var(--card2)}
 .chartmsg{position:absolute;inset:0;display:grid;place-items:center;color:var(--muted);font-size:.85rem;text-align:center;padding:1rem}
 .legend{display:flex;flex-wrap:wrap;gap:.3rem 1rem;margin-top:.6rem;font-size:.76rem;color:var(--muted)}
 .legend i{display:inline-block;width:.7rem;height:.7rem;border-radius:.2rem;margin-right:.35rem;vertical-align:-.05em}
 
 /* ---------- controls ---------- */
 .btn{display:inline-flex;align-items:center;gap:.45rem;padding:.5rem .85rem;border-radius:.65rem;border:1px solid var(--border2);background:var(--card2);font-weight:600;font-size:.84rem;transition:.18s;white-space:nowrap}
+a.btn{text-decoration:none;color:inherit}
 .btn:hover{transform:translateY(-1px);border-color:var(--muted)}
 .btn:active{transform:translateY(0) scale(.98)}
 .btn.pri{background:linear-gradient(135deg,#10b981,#06b6d4);border-color:transparent;color:#03130f;box-shadow:0 8px 20px -10px rgba(16,185,129,.8)}
@@ -183,6 +193,7 @@ table.tbl{width:100%;border-collapse:collapse;font-size:.82rem}
 .flow .run{stroke-width:3.5;fill:none;stroke-linecap:round;stroke-dasharray:3 13;animation:dash 1.2s linear infinite}
 .flow .run.rev{animation-direction:reverse}
 .flow .run.off{display:none}
+.flow .dim{opacity:.35}
 @keyframes dash{from{stroke-dashoffset:16}to{stroke-dashoffset:0}}
 .flow .node{fill:var(--solid);stroke-width:2.5}
 .flow .glyph{fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
@@ -219,6 +230,7 @@ details.cred .st{margin-left:auto;font-size:.74rem;font-weight:600}
 .toast{display:flex;gap:.6rem;align-items:flex-start;padding:.7rem .9rem;border-radius:.8rem;background:var(--solid);border:1px solid var(--border2);box-shadow:var(--shadow);font-size:.84rem;animation:slide .25s ease-out}
 .toast.ok{border-left:4px solid var(--em)}.toast.err{border-left:4px solid var(--rd)}.toast.warn{border-left:4px solid var(--am)}.toast.info{border-left:4px solid var(--cy)}
 @keyframes slide{from{opacity:0;transform:translateX(20px)}to{opacity:1;transform:none}}
+.aiout{white-space:pre-wrap;background:var(--card2);border:1px solid var(--border);border-radius:.7rem;padding:.8rem;margin-top:.8rem;font-size:.86rem;max-height:50vh;overflow:auto}
 .spin{animation:spin 1s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}
 
 /* ---------- PDF / print report (always light, fixed A4 content width) ---------- */
@@ -231,7 +243,7 @@ details.cred .st{margin-left:auto;font-size:.74rem;font-weight:600}
 .rpt-head .m{text-align:right;font-size:9.5px;color:#475569;line-height:1.5}
 .rpt h2{font-size:12.5px;margin:16px 0 7px;padding-left:7px;border-left:3px solid #06b6d4;color:#0f172a}
 .rpt-kpis{display:flex;flex-wrap:wrap;gap:7px}
-.rpt-kpi{width:173px;border:1px solid #cbd5e1;border-radius:6px;padding:7px 9px;background:#f8fafc}
+.rpt-kpi{width:137px;border:1px solid #cbd5e1;border-radius:6px;padding:7px 9px;background:#f8fafc}
 .rpt-kpi small{display:block;font-size:8px;text-transform:uppercase;letter-spacing:.6px;color:#64748b;font-weight:700}
 .rpt-kpi b{font-size:15px;color:#0f172a}.rpt-kpi b span{font-size:9px;color:#64748b;margin-left:3px}
 .rpt-kpi em{display:block;font-style:normal;font-size:8.5px;color:#64748b}
@@ -367,8 +379,9 @@ const I18N = {
   plant_sub: ['Detailed telemetry and energy flow', 'Detaillierte Telemetrie und Energiefluss'], flow_title: ['Live energy flow', 'Energiefluss live'],
   fl_pv: ['PV array', 'PV-Generator'], fl_inv: ['Inverter', 'Wechselrichter'], fl_load: ['Load', 'Verbrauch'], fl_batt: ['Battery', 'Speicher'], fl_grid: ['Grid', 'Netz'],
   fl_export: ['Feed-in', 'Einspeisung'], fl_import: ['Import', 'Bezug'], fl_idle: ['Idle', 'Ruhend'], fl_charge: ['Charging', 'Lädt'], fl_discharge: ['Discharging', 'Entlädt'], fl_nobatt: ['No battery', 'Kein Speicher'],
-  tf_rt: ['Real-Time (5m)', 'Echtzeit (5 Min)'], tf_today: ['Today (Hourly)', 'Heute (stündlich)'], tf_7d: ['7D', '7T'], tf_30d: ['30D', '30T'], tf_12m: ['12M', '12M'], tf_hist: ['Historical', 'Historie'],
-  ch_rt: ['Power — last 3 hours', 'Leistung – letzte 3 Stunden'], ch_today: ['Energy per hour — today', 'Energie je Stunde – heute'], ch_days: ['Daily energy — last {n} days', 'Tagesenergie – letzte {n} Tage'], ch_12m: ['Monthly energy — last 12 months', 'Monatsenergie – letzte 12 Monate'],
+  tf_rt: ['Real-Time (5m)', 'Echtzeit (5 Min)'], tf_day: ['Day', 'Tag'], tf_week: ['Week', 'Woche'], tf_month: ['Month', 'Monat'], tf_year: ['Year', 'Jahr'], tf_total: ['Total', 'Gesamt'],
+  nav_prev: ['Previous period', 'Vorheriger Zeitraum'], nav_next: ['Next period', 'Nächster Zeitraum'], tf_date: ['Date', 'Datum'],
+  ch_rt: ['Power — last 3 hours', 'Leistung – letzte 3 Stunden'], ch_day: ['Power — {d}', 'Leistung – {d}'], ch_period: ['Energy — {d}', 'Energie – {d}'],
   d_pv: ['PV power', 'PV-Leistung'], d_load: ['Load', 'Verbrauch'], d_grid: ['Grid (+ feed-in / − import)', 'Netz (+ Einspeisung / − Bezug)'], d_batt: ['Battery (+ charge)', 'Speicher (+ Laden)'],
   d_yield: ['Yield', 'Ertrag'], d_cons: ['Consumption', 'Verbrauch'],
   el_title: ['Electrical parameters', 'Elektrische Messwerte'], el_dc_v: ['MPPT {n} voltage', 'MPPT {n} Spannung'], el_dc_i: ['MPPT {n} current', 'MPPT {n} Strom'],
@@ -438,6 +451,29 @@ const I18N = {
   err_noref: ['No device / plant reference configured for this brand.', 'Keine Geräte-/Anlagenreferenz für diesen Hersteller hinterlegt.'], err_rate: ['API rate limit reached.', 'API-Abfragelimit erreicht.'],
   err_nokey: ['API key fields are empty.', 'API-Schlüsselfelder sind leer.'], err_fallback: ['{b}: {e} Falling back to simulated data.', '{b}: {e} Rückfall auf simulierte Daten.'],
   err_chartlib: ['Chart library could not be loaded (CDN blocked?).', 'Diagrammbibliothek konnte nicht geladen werden (CDN blockiert?).'], err_img: ['Could not read this image file.', 'Diese Bilddatei konnte nicht gelesen werden.'],
+  k_year: ['Yearly Yield', 'Jahresertrag'], s_ytd: ['year to date', 'laufendes Jahr'], p_year: ['Yield year (MWh)', 'Ertrag Jahr (MWh)'],
+  acc_hint: ['Several accounts per manufacturer are supported — e.g. one portal login per customer or per colleague. Assign the account to each installation in the plant editor.', 'Mehrere Zugänge je Hersteller werden unterstützt – z. B. ein Portal-Login je Kunde oder Kollege. Der Zugang wird je Anlage in der Anlagenverwaltung zugewiesen.'],
+  acc_add: ['Add account', 'Zugang hinzufügen'], acc_label: ['Account name', 'Bezeichnung des Zugangs'], acc_login: ['Portal login address', 'Login-Adresse des Portals'], acc_open: ['Open portal', 'Portal öffnen'],
+  acc_del: ['Delete account', 'Zugang löschen'], acc_del_q: ['Delete account “{n}”?', 'Zugang „{n}“ löschen?'], acc_plants: ['{n} installations', '{n} Anlagen'],
+  p_account: ['API account', 'API-Zugang'], acc_auto: ['Automatic (first account of this brand)', 'Automatisch (erster Zugang des Herstellers)'],
+  p_meter: ['Smart meter (load / grid data)', 'Smart Meter (Verbrauchs-/Netzdaten)'], p_mppt: ['DC inputs — Wp per MPPT', 'DC-Eingänge – Wp je MPPT'],
+  p_mppt_hint: ['Comma separated, e.g. 9900, 8100, 8100. Empty = two inputs.', 'Kommagetrennt, z. B. 9900, 8100, 8100. Leer = zwei Eingänge.'], fl_nometer: ['No meter', 'Kein Zähler'],
+  ai_btn: ['AI analysis', 'KI-Analyse'], ai_title: ['AI analysis (OpenRouter)', 'KI-Analyse (OpenRouter)'], ai_q: ['Question (optional)', 'Frage (optional)'],
+  ai_q_ph: ['e.g. Which installations need attention today, and why?', 'z. B. Welche Anlagen brauchen heute Aufmerksamkeit und warum?'], ai_run: ['Analyse current view', 'Aktuelle Ansicht analysieren'], ai_busy: ['Analysing…', 'Analyse läuft…'],
+  ai_nokey: ['No OpenRouter API key stored yet. Add one under Configuration → AI assistant.', 'Noch kein OpenRouter-API-Schlüssel hinterlegt. Bitte unter Konfiguration → KI-Assistent eintragen.'],
+  ai_privacy: ['The KPIs, installation list and notifications of the current view (including customer and plant names) are sent to openrouter.ai and the selected model.', 'KPIs, Anlagenliste und Meldungen der aktuellen Ansicht (inkl. Kunden- und Anlagennamen) werden an openrouter.ai und das gewählte Modell gesendet.'],
+  ai_net: ['OpenRouter could not be reached.', 'OpenRouter konnte nicht erreicht werden.'], ai_default: ['Summarise the state of this view: performance, underperforming installations, open faults and recommended next actions.', 'Fasse den Zustand dieser Ansicht zusammen: Leistung, Anlagen mit Minderertrag, offene Störungen und empfohlene nächste Schritte.'],
+  cfg_ai: ['AI assistant (OpenRouter)', 'KI-Assistent (OpenRouter)'], ai_key: ['OpenRouter API key', 'OpenRouter-API-Schlüssel'], ai_model: ['Model', 'Modell'],
+  ai_model_hint: ['Any OpenRouter model ID, e.g. openrouter/auto.', 'Beliebige OpenRouter-Modell-ID, z. B. openrouter/auto.'],
+  lock_title: ['Configuration is protected', 'Konfiguration ist geschützt'], lock_pwd: ['Password', 'Passwort'], lock_unlock: ['Unlock', 'Entsperren'], lock_bad: ['Wrong password.', 'Falsches Passwort.'],
+  lock_card: ['Access protection', 'Zugriffsschutz'], lock_new: ['New configuration password', 'Neues Konfigurationspasswort'], lock_set: ['Change password', 'Passwort ändern'], lock_changed: ['Password changed.', 'Passwort geändert.'],
+  lock_short: ['Use at least 4 characters.', 'Mindestens 4 Zeichen verwenden.'], lock_now: ['Lock configuration', 'Konfiguration sperren'],
+  lock_hint: ['This password keeps casual users out of the configuration tab. It is checked in the browser only and is not a substitute for SharePoint permissions.', 'Dieses Passwort hält Gelegenheitsnutzer von der Konfiguration fern. Es wird nur im Browser geprüft und ersetzt keine SharePoint-Berechtigungen.'],
+  imp_title: ['Environmental impact', 'Umweltbilanz'], imp_trees: ['Trees planted (equivalent)', 'Gepflanzte Bäume (Äquivalent)'], imp_oil: ['Oil saved', 'Eingespartes Öl'], imp_oil_u: ['kg oil eq.', 'kg Öläquiv.'],
+  imp_hint: ['Based on lifetime yield. 1 tree ≈ 20 kg CO₂ per year; 1 kWh ≈ 0.086 kg oil equivalent; CO₂ factor as configured.', 'Basis: Gesamtertrag. 1 Baum ≈ 20 kg CO₂ pro Jahr; 1 kWh ≈ 0,086 kg Öläquivalent; CO₂-Faktor laut Konfiguration.'],
+  photo_title: ['Plant photo', 'Anlagenfoto'], photo_up: ['Upload photo', 'Foto hochladen'], photo_rm: ['Remove photo', 'Foto entfernen'], photo_none: ['No photo uploaded yet', 'Noch kein Foto hochgeladen'],
+  photo_big: ['The photo could not be stored (browser storage full).', 'Das Foto konnte nicht gespeichert werden (Browser-Speicher voll).'],
+  ch_status: ['Plant status', 'Anlagenstatus'],
   months: ['Jan,Feb,Mar,Apr,May,Jun,Jul,Aug,Sep,Oct,Nov,Dec', 'Jan,Feb,Mär,Apr,Mai,Jun,Jul,Aug,Sep,Okt,Nov,Dez']
 };
 function t(k, v) {
@@ -458,64 +494,24 @@ const hhmm = ts => { const d = new Date(ts); return String(d.getHours()).padStar
 /* =====================================================================================
    3. STATIC CATALOGUES & DEFAULT FLEET
    ===================================================================================== */
-const BRANDS = {
-  foxess: { name: 'FoxESS', color: '#f59e0b', portal: 'foxesscloud.com' }, fronius: { name: 'Fronius', color: '#10b981', portal: 'solarweb.com' },
-  solaredge: { name: 'SolarEdge', color: '#06b6d4', portal: 'monitoring.solaredge.com' }, sma: { name: 'SMA', color: '#8b5cf6', portal: 'developer.sma.de' },
-  solax: { name: 'SolaX', color: '#ec4899', portal: 'solaxcloud.com' }
-};
+/* Brand tables are filled by registerBrand() — see section 6. */
+const BRANDS = {}, FAULTS = {}, CRED_FIELDS = {}, ADAPTERS = {}, BRAND_DEFAULTS = {};
 const CAT = ['#06b6d4', '#f59e0b', '#10b981', '#8b5cf6', '#ec4899', '#3b82f6', '#84cc16', '#f97316', '#14b8a6', '#a855f7', '#eab308', '#64748b', '#ef4444', '#0ea5e9'];
 const AVATAR_BG = ['linear-gradient(135deg,#10b981,#06b6d4)', 'linear-gradient(135deg,#f59e0b,#ef4444)', 'linear-gradient(135deg,#8b5cf6,#ec4899)', 'linear-gradient(135deg,#3b82f6,#22d3ee)', 'linear-gradient(135deg,#64748b,#0f172a)', 'linear-gradient(135deg,#84cc16,#10b981)'];
 const ROLES = ['asset_manager', 'om_engineer', 'customer_viewer', 'admin'];
 const STATUSES = ['online', 'warning', 'offline'];
 const ST_TONE = { online: 'em', warning: 'am', offline: 'rd' }, SEV_TONE = { info: 'cy', warning: 'am', critical: 'rd' };
 
-/** Brand-specific event catalogue: [code, severity, English, Deutsch] */
-const FAULTS = {
-  foxess: [
-    ['ID65 VgridROverRating', 'warning', 'Grid voltage on phase R above rated range', 'Netzspannung an Phase R oberhalb des Nennbereichs'],
-    ['Grid Freq Fault', 'warning', 'Grid frequency outside permitted window', 'Netzfrequenz außerhalb des zulässigen Fensters'],
-    ['Isolation Fault', 'critical', 'PV insulation resistance to ground too low', 'Isolationswiderstand des PV-Generators gegen Erde zu niedrig'],
-    ['BMS Lost', 'critical', 'Communication with battery management system lost', 'Kommunikation zum Batteriemanagementsystem unterbrochen'],
-    ['PV Volt Fault', 'warning', 'PV input voltage out of range', 'PV-Eingangsspannung außerhalb des Bereichs'],
-    ['Meter Lost', 'info', 'Smart meter communication interrupted briefly', 'Smart-Meter-Kommunikation kurzzeitig unterbrochen']],
-  fronius: [
-    ['State 307 DC Low', 'info', 'DC input voltage too low for feed-in operation', 'DC-Eingangsspannung zu niedrig für Einspeisebetrieb'],
-    ['State 102 AC Voltage High', 'warning', 'AC grid voltage too high', 'AC-Netzspannung zu hoch'],
-    ['State 105 AC Frequency High', 'warning', 'AC grid frequency too high', 'AC-Netzfrequenz zu hoch'],
-    ['State 475 Isolation Error', 'critical', 'Insulation fault between PV generator and ground', 'Isolationsfehler zwischen PV-Generator und Erde'],
-    ['State 509 No Feed-in 24h', 'warning', 'No energy fed into the grid in the past 24 hours', 'Keine Einspeisung innerhalb der letzten 24 Stunden'],
-    ['State 303 Overtemperature DC', 'warning', 'Over-temperature on the DC side — power derating active', 'Übertemperatur DC-Seite – Leistungsreduzierung aktiv']],
-  solaredge: [
-    ['18xC9 Arc Fault', 'critical', 'Arc fault detected on DC side — inverter shut down', 'Lichtbogen auf der DC-Seite erkannt – Wechselrichter abgeschaltet'],
-    ['3x6E Isolation', 'critical', 'Isolation fault — PV insulation resistance below threshold', 'Isolationsfehler – PV-Isolationswiderstand unter Grenzwert'],
-    ['Grid Voltage Too High', 'warning', 'AC voltage above the configured grid protection limit', 'AC-Spannung oberhalb des eingestellten Netzschutz-Grenzwerts'],
-    ['Optimizer Not Reporting', 'warning', 'One or more power optimizers stopped reporting', 'Ein oder mehrere Leistungsoptimierer melden nicht mehr'],
-    ['Night Mode', 'info', 'Inverter entered night mode', 'Wechselrichter in den Nachtmodus gewechselt'],
-    ['Temperature Derating', 'info', 'Output reduced due to inverter temperature', 'Ausgangsleistung wegen Wechselrichtertemperatur reduziert']],
-  sma: [
-    ['101 Grid Voltage Disturbance', 'warning', 'Grid voltage disturbance — grid voltage or impedance too high', 'Netzstörung – Netzspannung oder Netzimpedanz zu hoch'],
-    ['301 Voltage Rise Protection', 'warning', '10-minute average of grid voltage out of range', '10-Minuten-Mittelwert der Netzspannung außerhalb des Bereichs'],
-    ['501 Grid Frequency Disturbance', 'warning', 'Grid frequency outside the permitted range', 'Netzfrequenz außerhalb des zulässigen Bereichs'],
-    ['3501 Insulation Failure', 'critical', 'Insulation resistance to ground too low — check PV generator', 'Isolationswiderstand gegen Erde zu gering – PV-Generator prüfen'],
-    ['3401 DC Overvoltage', 'critical', 'DC overvoltage at inverter input — disconnect generator', 'DC-Überspannung am Wechselrichtereingang – Generator trennen'],
-    ['8003 Active Power Limit', 'info', 'Active power limited due to temperature derating', 'Wirkleistungsbegrenzung durch Temperatur-Derating']],
-  solax: [
-    ['Grid Lost Fault', 'critical', 'Grid lost — no AC grid voltage detected', 'Netzausfall – keine AC-Netzspannung erkannt'],
-    ['Grid Volt Fault', 'warning', 'Grid voltage out of range', 'Netzspannung außerhalb des Bereichs'],
-    ['Isolation Fault', 'critical', 'PV isolation fault', 'PV-Isolationsfehler'],
-    ['Over Temp Fault', 'warning', 'Inverter over-temperature', 'Übertemperatur des Wechselrichters'],
-    ['BMS Lost', 'warning', 'Battery communication lost', 'Kommunikation zur Batterie unterbrochen'],
-    ['Meter Fault', 'info', 'Meter communication fault', 'Kommunikationsfehler Zähler']]
-};
 
 const FRONIUS_SAMPLE_UUID = '19f744b2-3c3b-4eda-b737-5a0a75a3ce49';
 function defaultPlants() {
   const now = Date.now(), d0 = new Date(now); d0.setHours(0, 0, 0, 0); const today = d0.getTime();
   const offSince = now - today > 10.5 * 36e5 ? today + 9.7 * 36e5 : today - DAY + 13.3 * 36e5;
-  const P = (id, name, customer, location, lat, kwp, brand, model, battery, status, commissioned, extId = '') =>
-    ({ id, name, customer, location, lat, kwp, brand, model, battery, status, commissioned, extId, statusSince: status === 'offline' ? offSince : status === 'warning' ? today - 2 * DAY + 11.4 * 36e5 : 0 });
+  const P = (id, name, customer, location, lat, kwp, brand, model, battery, status, commissioned, extId = '', extra = {}) =>
+    ({ id, name, customer, location, lat, kwp, brand, model, battery, status, commissioned, extId, accountId: '', meter: true, mpptWp: '', ...extra, statusSince: status === 'offline' ? offSince : status === 'warning' ? today - 2 * DAY + 11.4 * 36e5 : 0 });
   return [
-    P('P-001', 'Logistikhalle Berlin-Adlershof', 'Müller Logistik GmbH', 'Berlin, DE', 52.43, 249.6, 'fronius', 'Tauro Eco 100-3-D (2×)', 0, 'online', '2021-04-12', FRONIUS_SAMPLE_UUID),
+    // Plant #1 mirrors the real Solar.web system (26.1 kWp, Verto 25.0, three DC inputs, no smart meter); the commissioning date is an estimate.
+    P('P-001', 'PVA Wiersichweg 7 – Gewobag', 'Gewobag', 'Berlin, DE', 52.54, 26.1, 'fronius', 'Verto 25.0 400', 0, 'online', '2026-10-29', FRONIUS_SAMPLE_UUID, { meter: false, mpptWp: '9900, 8100, 8100' }),
     P('P-002', 'Distributionszentrum Hamburg-Hafen', 'Müller Logistik GmbH', 'Hamburg, DE', 53.53, 499.2, 'sma', 'Sunny Tripower CORE2 110 (4×)', 0, 'online', '2022-06-30'),
     P('P-003', 'Cross-Dock München-Nord', 'Müller Logistik GmbH', 'München, DE', 48.21, 180, 'solaredge', 'SE100K + SE66.6K', 96, 'warning', '2023-03-21'),
     P('P-004', 'Agrarhof Prenzlau – Stalldach', 'Brandenburg Agrar AG', 'Prenzlau, Brandenburg, DE', 53.32, 320, 'sma', 'Sunny Tripower X 25 (12×)', 0, 'online', '2020-09-03'),
@@ -523,7 +519,8 @@ function defaultPlants() {
     P('P-006', 'Kühlhaus Cottbus', 'Brandenburg Agrar AG', 'Cottbus, Brandenburg, DE', 51.76, 99.8, 'foxess', 'R100 (3-ph)', 0, 'offline', '2023-08-09'),
     P('P-007', 'Nave Industrial Sabadell I', 'Sabadell Industrial SL', 'Sabadell, ES', 41.55, 420, 'solaredge', 'SE120K (3×)', 0, 'online', '2022-02-14'),
     P('P-008', 'Almacén Terrassa', 'Sabadell Industrial SL', 'Terrassa, ES', 41.56, 150, 'solax', 'X3-FORTH 80K + 50K', 0, 'online', '2023-11-02'),
-    P('P-009', 'Wohnquartier Potsdam – Haus A', 'Havel Wohnbau eG', 'Potsdam, Brandenburg, DE', 52.4, 29.9, 'foxess', 'H3-12.0-E (2×)', 20.8, 'online', '2022-10-20'),
+// Mirrors the real FoxESS Cloud plant (9.0 kWp residential PV, registered 18.11.2026, no meter, no battery); customer and inverter model still to be filled in.
+    P('P-009', 'Pritzwalker Straße 12', 'Nicht zugeordnet', 'Berlin, DE', 52.53, 9.0, 'foxess', 'FoxESS (Modell offen)', 0, 'online', '2026-11-18', '', { meter: false }),
     P('P-010', 'Wohnquartier Potsdam – Haus B', 'Havel Wohnbau eG', 'Potsdam, Brandenburg, DE', 52.4, 24.6, 'foxess', 'H3-10.0-E (2×)', 15.6, 'warning', '2022-10-20'),
     P('P-011', 'Reihenhäuser Werder (Havel)', 'Havel Wohnbau eG', 'Werder, Brandenburg, DE', 52.38, 9.8, 'solaredge', 'SE10K-RWS Home Hub', 9.7, 'online', '2024-04-05'),
     P('P-012', 'Autohaus Lindner – Showroom', 'Autohaus Lindner KG', 'Hamburg-Altona, DE', 53.55, 78.4, 'fronius', 'Tauro 50-3-D + Symo 20.0', 0, 'online', '2021-07-27'),
@@ -531,26 +528,12 @@ function defaultPlants() {
     P('P-014', 'EFH Familie Schneider', 'Familie Schneider (privat)', 'Leipzig, DE', 51.34, 11.2, 'solax', 'X3-Hybrid-10.0 G4', 11.6, 'online', '2023-05-30')
   ];
 }
-const defaultCreds = () => ({
-  foxess: { username: '', password: '', apiKey: '', ids: '', baseUrl: 'https://www.foxesscloud.com' },
-  fronius: { username: '', password: '', accessKeyId: '', accessKeyValue: '', ids: FRONIUS_SAMPLE_UUID, baseUrl: 'https://api.solarweb.com/swqapi' },
-  solaredge: { username: '', password: '', apiKey: '', ids: '', baseUrl: 'https://monitoringapi.solaredge.com' },
-  sma: { username: '', password: '', clientId: '', clientSecret: '', ids: '', baseUrl: 'https://monitoring.smaapis.de', authUrl: 'https://auth.smaapis.de/oauth2/token' },
-  solax: { username: '', password: '', tokenId: '', ids: '', baseUrl: 'https://www.solaxcloud.com' }
-});
 const defaultEngine = () => ({ mode: 'auto', proxy: '', poll: 300, feedIn: 0.082, selfPrice: 0.27, co2: 0.38 });
 const defaultUsers = () => ([
   { id: 'u1', name: 'Katrin Vogel', role: 'asset_manager', avatar: 0, img: '' },
   { id: 'u2', name: 'Jonas Becker', role: 'om_engineer', avatar: 3, img: '' },
   { id: 'u3', name: 'Marta Soler', role: 'customer_viewer', avatar: 2, img: '' }
 ]);
-const CRED_FIELDS = {
-  foxess: [['username', 'f_user', 'text'], ['password', 'f_pass', 'password'], ['apiKey', 'f_fox_key', 'password'], ['ids', 'f_fox_sn', 'list'], ['baseUrl', 'f_base', 'text']],
-  fronius: [['username', 'f_user', 'text'], ['password', 'f_pass', 'password'], ['accessKeyId', 'f_fro_id', 'text'], ['accessKeyValue', 'f_fro_val', 'password'], ['ids', 'f_fro_ids', 'list'], ['baseUrl', 'f_base', 'text']],
-  solaredge: [['username', 'f_user', 'text'], ['password', 'f_pass', 'password'], ['apiKey', 'f_se_key', 'password'], ['ids', 'f_se_ids', 'list'], ['baseUrl', 'f_base', 'text']],
-  sma: [['username', 'f_user', 'text'], ['password', 'f_pass', 'password'], ['clientId', 'f_sma_cid', 'text'], ['clientSecret', 'f_sma_sec', 'password'], ['ids', 'f_sma_ids', 'list'], ['baseUrl', 'f_base', 'text']],
-  solax: [['username', 'f_user', 'text'], ['password', 'f_pass', 'password'], ['tokenId', 'f_sx_tok', 'password'], ['ids', 'f_sx_sn', 'list'], ['baseUrl', 'f_base', 'text']]
-};
 
 /* =====================================================================================
    4. APPLICATION STATE
@@ -559,28 +542,25 @@ const state = {
   lang: Store.get('lang', (navigator.language || 'en').toLowerCase().startsWith('de') ? 'de' : 'en'),
   theme: Store.get('theme', 'dark'),
   view: 'fleet',
-  cfg: { engine: { ...defaultEngine(), ...Store.get('engine', {}) }, creds: Store.get('creds', null), plants: Store.get('plants', null) },
+  cfg: { engine: { ...defaultEngine(), ...Store.get('engine', {}) }, ai: { key: '', model: 'openrouter/auto', ...Store.get('ai', {}) }, accounts: Store.get('accounts', null), plants: Store.get('plants', null) },
   users: Store.get('users', null) || defaultUsers(),
   activeUser: Store.get('activeUser', 'u1'),
   acked: Store.get('acked', {}),
   sysEvents: Store.get('sysEvents', []),
-  selCustomer: '', selPlant: '', timeframe: 'rt', stackMode: 'brand',
+  selCustomer: '', selPlant: '', timeframe: 'rt', anchor: Date.now(), stackMode: 'brand', photos: Store.get('photos', {}),
   filters: { q: '', customer: '', brand: '', status: '' },
   logF: { q: '', sev: '', customer: '', brand: '', ack: '' },
-  credStatus: {}, menuOpen: false
+  credStatus: {}, menuOpen: false, unlocked: false
 };
-{ // merge stored credentials with defaults so new fields appear after upgrades
-  const d = defaultCreds(), s = state.cfg.creds || {};
-  for (const b in d) d[b] = { ...d[b], ...(s[b] || {}) };
-  state.cfg.creds = d;
-  if (!Array.isArray(state.cfg.plants) || !state.cfg.plants.length) state.cfg.plants = defaultPlants();
-}
+const CFG_PWD_DEFAULT = 'e746612653aa9e6200626a9a2a5ddc8d'; // salted MD5 of the default configuration password
+const pwdHash = v => md5('sfd:' + v);
+if (!Array.isArray(state.cfg.plants) || !state.cfg.plants.length) state.cfg.plants = defaultPlants();
 const plants = () => state.cfg.plants;
 const plantById = id => plants().find(p => p.id === id);
 const customers = () => uniq(plants().map(p => p.customer)).sort((a, b) => a.localeCompare(b));
 const me = () => state.users.find(u => u.id === state.activeUser) || state.users[0];
 const canEdit = () => me().role !== 'customer_viewer';
-function saveCfg() { Store.set('engine', state.cfg.engine); Store.set('creds', state.cfg.creds); Store.set('plants', state.cfg.plants); Sim.reset(); }
+function saveCfg() { Store.set('engine', state.cfg.engine); Store.set('accounts', state.cfg.accounts); Store.set('ai', state.cfg.ai); Store.set('plants', state.cfg.plants); Sim.reset(); }
 
 /* =====================================================================================
    5. FLEET SIMULATION ENGINE  (deterministic 15-minute telemetry)
@@ -589,7 +569,7 @@ const dkOf = ts => Math.floor((ts - new Date(ts).getTimezoneOffset() * 6e4) / DA
 const dkStart = dk => { const u = new Date(dk * DAY); return new Date(u.getUTCFullYear(), u.getUTCMonth(), u.getUTCDate()).getTime(); };
 const smooth = (a, b, x) => { const v = clamp((x - a) / (b - a), 0, 1); return v * v * (3 - 2 * v); };
 const bump = (x, c, w) => Math.exp(-((x - c) * (x - c)) / (2 * w * w));
-const seedOf = p => hash(p.id + '|' + p.brand);
+const seedOf = p => hash((p.seedId || p.id) + '|' + p.brand);
 
 const Sim = {
   arr: new Map(), tot: new Map(), ann: new Map(),
@@ -606,7 +586,7 @@ const Sim = {
     const weekend = [0, 6].includes(u.getUTCDay()), resid = p.kwp < 30;
     const cb = clamp(0.2 + 0.78 * Math.pow(0.55 * rnd(reg, dk, 1) + 0.45 * rnd(seed, dk, 2), 0.9) + (49 - lat) * 0.02, 0.12, 1);
     const prBase = 0.79 + 0.08 * rnd(seed, 0, 3), loadF = 0.75 + 0.5 * rnd(seed, 0, 4);
-    const cap = +p.battery || 0, pLim = cap / 2;
+    const cap = +p.battery || 0, pLim = cap / 2, comm = p.commissioned ? new Date(p.commissioned + 'T00:00').getTime() || 0 : 0;
     let soc = cap ? 0.2 + 0.25 * rnd(seed, dk, 5) : 0;
     d = { pv: new Float32Array(96), load: new Float32Array(96), batt: new Float32Array(96), grid: new Float32Array(96), soc: new Float32Array(96), irr: new Float32Array(96) };
     for (let i = 0; i < 96; i++) {
@@ -615,11 +595,11 @@ const Sim = {
       const clear = sinEl <= 0.012 ? 0 : Math.pow(sinEl, 0.8) * 0.98;
       const n = lerp(rnd(seed, dk, 10 + hk), rnd(seed, dk, 11 + hk), h - hk) - 0.5;
       const g = clear * clamp(cb + n * 0.55 * (1 - Math.abs(cb - 0.6)), 0.06, 1);
-      let der = 1;
-      if (p.status !== 'online' && ts >= (p.statusSince || 0)) der = p.status === 'offline' ? 0 : 0.66;
+      let der = ts < comm ? 0 : 1; // no generation before commissioning
+      if (der && p.status !== 'online' && ts >= (p.statusSince || 0)) der = p.status === 'offline' ? 0 : 0.66;
       const pv = p.kwp * g * prBase * (1 - 0.05 * g) * der;
       const jit = 0.88 + 0.24 * rnd(seed, dk, 200 + i);
-      const load = resid
+      const load = p.meter === false ? 0 : resid // without a smart meter consumption is unknown → treated as full feed-in
         ? p.kwp * (0.035 + 0.10 * bump(h, 7.3, 1.2) + 0.17 * bump(h, 19.2, 2)) * loadF * jit
         : p.kwp * (0.05 + 0.2 * smooth(5.5, 8, h) * (1 - smooth(16.5, 19.5, h)) * (weekend ? 0.35 : 1)) * loadF * jit;
       let batt = 0;
@@ -657,7 +637,7 @@ const Sim = {
   /** Typical annual yield (kWh) from 36 sampled days of the past year — basis for lifetime figures. */
   annual(p) {
     let v = this.ann.get(p.id);
-    if (v == null) { const dk = dkOf(Date.now()); v = 0; for (let k = 1; k <= 36; k++) v += this.total({ ...p, status: 'online' }, dk - k * 10).e; v *= 365 / 36; this.ann.set(p.id, v); }
+    if (v == null) { const dk = dkOf(Date.now()); v = 0; for (let k = 1; k <= 36; k++) v += this.total({ ...p, id: p.id + '#ref', seedId: p.seedId || p.id, status: 'online', commissioned: '' }, dk - k * 10).e; v *= 365 / 36; this.ann.set(p.id, v); }
     return v;
   }
 };
@@ -698,14 +678,14 @@ class InverterAdapter {
   /** API reference of a plant: its own extId, else the n-th entry of the credential ID list. */
   ref(plant, c) {
     if (plant.extId && plant.extId.trim()) return plant.extId.trim();
-    const sib = plants().filter(p => p.brand === this.brand && !(p.extId && p.extId.trim()));
-    const used = plants().filter(p => p.brand === this.brand && p.extId).map(p => p.extId.trim());
+    const mine = plants().filter(p => p.brand === this.brand && accountFor(p) === c), sib = mine.filter(p => !(p.extId && p.extId.trim()));
+    const used = mine.filter(p => p.extId).map(p => p.extId.trim());
     return splitIds(c.ids).filter(id => !used.includes(id))[sib.indexOf(plant)] || '';
   }
   async fetchLive(ref, c) { throw new ApiError('api', 'not implemented'); }
   async test(c) {
     if (!this.isConfigured(c)) throw new ApiError('nokey');
-    const ref = splitIds(c.ids)[0] || (plants().find(p => p.brand === this.brand && p.extId) || {}).extId;
+    const ref = splitIds(c.ids)[0] || (plants().find(p => p.brand === this.brand && p.extId && accountFor(p) === c) || {}).extId;
     if (!ref) throw new ApiError('noref');
     return this.fetchLive(ref, c);
   }
@@ -799,14 +779,94 @@ class SolaxAdapter extends InverterAdapter {
     return { pv, grid, batt, load: Math.max(0, pv - grid - batt), soc: num(r.soc), eToday: num(r.yieldtoday), eTotal: num(r.yieldtotal) };
   }
 }
-const ADAPTERS = { foxess: new FoxEssAdapter('foxess'), fronius: new FroniusAdapter('fronius'), solaredge: new SolarEdgeAdapter('solaredge'), sma: new SmaAdapter('sma'), solax: new SolaxAdapter('solax') };
+/* -------------------------------------------------------------------------------------
+   BRAND REGISTRY — how to add another inverter make later:
+     1. Write `class MyAdapter extends InverterAdapter` with isConfigured(account) and fetchLive(ref, account).
+     2. Add one registerBrand('mykey', { name, color, portal, loginUrl, baseUrl, keys, idsLabel, adapter, faults }) call below.
+   The credential form, plant editor, filters, charts, exports and the Meldungen catalogue pick the new brand up automatically.
+   `keys` = extra credential fields [fieldName, label (i18n key or plain text), 'text' | 'password'];  `faults` = [code, severity, English, Deutsch].
+   ------------------------------------------------------------------------------------- */
+function registerBrand(key, d) {
+  BRANDS[key] = { name: d.name, color: d.color, portal: d.portal, loginUrl: d.loginUrl };
+  BRAND_DEFAULTS[key] = { loginUrl: d.loginUrl, baseUrl: d.baseUrl, ...(d.defaults || {}) };
+  CRED_FIELDS[key] = [['username', 'f_user', 'text'], ['password', 'f_pass', 'password'], ...d.keys, ['ids', d.idsLabel, 'list'], ['loginUrl', 'acc_login', 'text'], ['baseUrl', 'f_base', 'text']];
+  FAULTS[key] = d.faults || []; ADAPTERS[key] = new d.adapter(key);
+}
+registerBrand('foxess', { name: 'FoxESS', color: '#f59e0b', portal: 'foxesscloud.com', loginUrl: 'https://www.foxesscloud.com', baseUrl: 'https://www.foxesscloud.com', adapter: FoxEssAdapter,
+  keys: [['apiKey', 'f_fox_key', 'password']], idsLabel: 'f_fox_sn',
+  faults: [
+    ['ID65 VgridROverRating', 'warning', 'Grid voltage on phase R above rated range', 'Netzspannung an Phase R oberhalb des Nennbereichs'],
+    ['Grid Freq Fault', 'warning', 'Grid frequency outside permitted window', 'Netzfrequenz außerhalb des zulässigen Fensters'],
+    ['Isolation Fault', 'critical', 'PV insulation resistance to ground too low', 'Isolationswiderstand des PV-Generators gegen Erde zu niedrig'],
+    ['BMS Lost', 'critical', 'Communication with battery management system lost', 'Kommunikation zum Batteriemanagementsystem unterbrochen'],
+    ['PV Volt Fault', 'warning', 'PV input voltage out of range', 'PV-Eingangsspannung außerhalb des Bereichs'],
+    ['Meter Lost', 'info', 'Smart meter communication interrupted briefly', 'Smart-Meter-Kommunikation kurzzeitig unterbrochen']] });
+registerBrand('fronius', { name: 'Fronius', color: '#10b981', portal: 'solarweb.com', loginUrl: 'https://www.solarweb.com', baseUrl: 'https://api.solarweb.com/swqapi', adapter: FroniusAdapter,
+  keys: [['accessKeyId', 'f_fro_id', 'text'], ['accessKeyValue', 'f_fro_val', 'password']], idsLabel: 'f_fro_ids',
+  faults: [
+    ['State 307 DC Low', 'info', 'DC input voltage too low for feed-in operation', 'DC-Eingangsspannung zu niedrig für Einspeisebetrieb'],
+    ['State 102 AC Voltage High', 'warning', 'AC grid voltage too high', 'AC-Netzspannung zu hoch'],
+    ['State 105 AC Frequency High', 'warning', 'AC grid frequency too high', 'AC-Netzfrequenz zu hoch'],
+    ['State 475 Isolation Error', 'critical', 'Insulation fault between PV generator and ground', 'Isolationsfehler zwischen PV-Generator und Erde'],
+    ['State 509 No Feed-in 24h', 'warning', 'No energy fed into the grid in the past 24 hours', 'Keine Einspeisung innerhalb der letzten 24 Stunden'],
+    ['State 303 Overtemperature DC', 'warning', 'Over-temperature on the DC side — power derating active', 'Übertemperatur DC-Seite – Leistungsreduzierung aktiv']] });
+registerBrand('solaredge', { name: 'SolarEdge', color: '#06b6d4', portal: 'monitoring.solaredge.com', loginUrl: 'https://monitoring.solaredge.com', baseUrl: 'https://monitoringapi.solaredge.com', adapter: SolarEdgeAdapter,
+  keys: [['apiKey', 'f_se_key', 'password']], idsLabel: 'f_se_ids',
+  faults: [
+    ['18xC9 Arc Fault', 'critical', 'Arc fault detected on DC side — inverter shut down', 'Lichtbogen auf der DC-Seite erkannt – Wechselrichter abgeschaltet'],
+    ['3x6E Isolation', 'critical', 'Isolation fault — PV insulation resistance below threshold', 'Isolationsfehler – PV-Isolationswiderstand unter Grenzwert'],
+    ['Grid Voltage Too High', 'warning', 'AC voltage above the configured grid protection limit', 'AC-Spannung oberhalb des eingestellten Netzschutz-Grenzwerts'],
+    ['Optimizer Not Reporting', 'warning', 'One or more power optimizers stopped reporting', 'Ein oder mehrere Leistungsoptimierer melden nicht mehr'],
+    ['Night Mode', 'info', 'Inverter entered night mode', 'Wechselrichter in den Nachtmodus gewechselt'],
+    ['Temperature Derating', 'info', 'Output reduced due to inverter temperature', 'Ausgangsleistung wegen Wechselrichtertemperatur reduziert']] });
+registerBrand('sma', { name: 'SMA', color: '#8b5cf6', portal: 'developer.sma.de', loginUrl: 'https://ennexos.sunnyportal.com', baseUrl: 'https://monitoring.smaapis.de', adapter: SmaAdapter, defaults: { authUrl: 'https://auth.smaapis.de/oauth2/token' },
+  keys: [['clientId', 'f_sma_cid', 'text'], ['clientSecret', 'f_sma_sec', 'password']], idsLabel: 'f_sma_ids',
+  faults: [
+    ['101 Grid Voltage Disturbance', 'warning', 'Grid voltage disturbance — grid voltage or impedance too high', 'Netzstörung – Netzspannung oder Netzimpedanz zu hoch'],
+    ['301 Voltage Rise Protection', 'warning', '10-minute average of grid voltage out of range', '10-Minuten-Mittelwert der Netzspannung außerhalb des Bereichs'],
+    ['501 Grid Frequency Disturbance', 'warning', 'Grid frequency outside the permitted range', 'Netzfrequenz außerhalb des zulässigen Bereichs'],
+    ['3501 Insulation Failure', 'critical', 'Insulation resistance to ground too low — check PV generator', 'Isolationswiderstand gegen Erde zu gering – PV-Generator prüfen'],
+    ['3401 DC Overvoltage', 'critical', 'DC overvoltage at inverter input — disconnect generator', 'DC-Überspannung am Wechselrichtereingang – Generator trennen'],
+    ['8003 Active Power Limit', 'info', 'Active power limited due to temperature derating', 'Wirkleistungsbegrenzung durch Temperatur-Derating']] });
+registerBrand('solax', { name: 'SolaX', color: '#ec4899', portal: 'solaxcloud.com', loginUrl: 'https://www.solaxcloud.com', baseUrl: 'https://www.solaxcloud.com', adapter: SolaxAdapter,
+  keys: [['tokenId', 'f_sx_tok', 'password']], idsLabel: 'f_sx_sn',
+  faults: [
+    ['Grid Lost Fault', 'critical', 'Grid lost — no AC grid voltage detected', 'Netzausfall – keine AC-Netzspannung erkannt'],
+    ['Grid Volt Fault', 'warning', 'Grid voltage out of range', 'Netzspannung außerhalb des Bereichs'],
+    ['Isolation Fault', 'critical', 'PV isolation fault', 'PV-Isolationsfehler'],
+    ['Over Temp Fault', 'warning', 'Inverter over-temperature', 'Übertemperatur des Wechselrichters'],
+    ['BMS Lost', 'warning', 'Battery communication lost', 'Kommunikation zur Batterie unterbrochen'],
+    ['Meter Fault', 'info', 'Meter communication fault', 'Kommunikationsfehler Zähler']] });
+
+/* ---------- API accounts: any number per brand (e.g. one portal login per customer); plants reference one via accountId ---------- */
+function newAccount(brand, label) {
+  const a = { id: 'acc-' + brand + '-' + Date.now().toString(36) + Math.floor(Math.random() * 1e3), brand, label: label || BRANDS[brand].name };
+  CRED_FIELDS[brand].forEach(([k]) => a[k] = ''); return Object.assign(a, BRAND_DEFAULTS[brand]);
+}
+const defaultAccounts = () => Object.keys(BRANDS).map(b => { const a = newAccount(b); a.id = 'acc-' + b; if (b === 'fronius') a.ids = FRONIUS_SAMPLE_UUID; return a; });
+function sanitizeAccounts(list) {
+  const seen = new Set();
+  return (Array.isArray(list) ? list : []).filter(x => x && BRANDS[x.brand]).map(x => {
+    const a = newAccount(x.brand); if (x.id && !seen.has(String(x.id))) a.id = String(x.id); seen.add(a.id); a.label = String(x.label || a.label).slice(0, 60);
+    for (const k in a) if (!['id', 'brand', 'label'].includes(k) && typeof x[k] === 'string') a[k] = x[k];
+    return a;
+  });
+}
+{ // load stored accounts; migrate the older one-credential-set-per-brand format
+  let list = state.cfg.accounts;
+  if (Array.isArray(list)) list = sanitizeAccounts(list);
+  else { const old = Store.get('creds', null) || {}; list = defaultAccounts(); list.forEach(a => { const o = old[a.brand]; if (o) for (const k in a) if (k !== 'id' && k !== 'brand' && typeof o[k] === 'string' && o[k]) a[k] = o[k]; }); }
+  state.cfg.accounts = list;
+}
+const accounts = () => state.cfg.accounts;
+const accountFor = p => accounts().find(a => a.id === p.accountId && a.brand === p.brand) || accounts().find(a => a.brand === p.brand) || null;
 
 /** Live engine: polls every eligible plant, caches the last good values, and falls back to simulation on any error. */
 const Live = {
   data: Store.get('liveCache', {}), reported: {}, busy: false, last: 0,
   eligible() {
     if (state.cfg.engine.mode === 'sim') return [];
-    return plants().filter(p => { const a = ADAPTERS[p.brand], c = state.cfg.creds[p.brand]; return a && c && a.isConfigured(c) && a.ref(p, c); });
+    return plants().filter(p => { const a = ADAPTERS[p.brand], c = accountFor(p); return a && c && a.isConfigured(c) && a.ref(p, c); });
   },
   interval() { return clamp(+state.cfg.engine.poll || 300, 30, 3600) * 1000; },
   /** Returns the live/cached snapshot for a plant, or null when the simulation must be used. */
@@ -821,19 +881,19 @@ const Live = {
     if (this.busy) return null; this.busy = true; this.last = Date.now();
     const list = this.eligible(); let ok = 0, fail = 0;
     await Promise.all(list.map(async p => {
-      const a = ADAPTERS[p.brand], c = state.cfg.creds[p.brand];
+      const a = ADAPTERS[p.brand], c = accountFor(p);
       try {
         const v = await a.fetchLive(a.ref(p, c), c); const clean = {};
         for (const k of ['pv', 'load', 'grid', 'batt', 'soc', 'eToday', 'eTotal']) if (num(v[k]) != null) clean[k] = num(v[k]);
         if (clean.pv == null) throw new ApiError('parse');
-        this.data[p.id] = { ts: Date.now(), v: clean }; delete this.reported[p.brand]; state.credStatus[p.brand] = { ok: true }; ok++;
+        this.data[p.id] = { ts: Date.now(), v: clean }; delete this.reported[c.id]; state.credStatus[c.id] = { ok: true }; ok++;
       } catch (e) {
         fail++; const kind = e.kind || 'network';
-        state.credStatus[p.brand] = { ok: false, kind, detail: e.detail };
-        if (this.reported[p.brand] !== kind) { // one Meldung per brand and error kind — no log flooding
-          this.reported[p.brand] = kind;
+        state.credStatus[c.id] = { ok: false, kind, detail: e.detail };
+        if (this.reported[c.id] !== kind) { // one Meldung per account and error kind — no log flooding
+          this.reported[c.id] = kind;
           Log.sys({ sev: kind === 'auth' ? 'critical' : 'warning', brand: p.brand, code: 'API-' + kind.toUpperCase(), msg: 'err_' + (I18N['err_' + kind] ? kind : 'network'), detail: String(e.detail || '') });
-          toast(t('err_fallback', { b: BRANDS[p.brand].name, e: errText(e) }), kind === 'auth' ? 'err' : 'warn');
+          toast(t('err_fallback', { b: esc(c.label), e: errText(e) }), kind === 'auth' ? 'err' : 'warn');
         }
       }
     }));
@@ -870,18 +930,21 @@ const Metrics = {
     if (snap.eToday != null) { const k = today.e > 0 ? snap.eToday / today.e : 1; today.exp *= k; today.e = snap.eToday; }
     const month = { ...today }, dom = new Date(now).getDate();
     for (let i = 1; i < dom; i++) { const d = Sim.total(p, dk - i); for (const k in month) month[k] += d[k]; }
-    const years = Math.max(0, (now - new Date(p.commissioned || now).getTime()) / (365.25 * DAY));
-    const life = snap.eTotal != null ? snap.eTotal : Sim.annual(p) * years * 0.985;
+    const year = { ...month }, y0 = dkOf(new Date(new Date(now).getFullYear(), 0, 1, 12).getTime());
+    for (let d = y0; d <= dk - dom; d++) { const x = Sim.total(p, d); for (const k in year) year[k] += x[k]; }
+    const cts = new Date(p.commissioned || now).getTime() || now, years = Math.max(0, (now - cts) / (365.25 * DAY));
+    let life = snap.eTotal;
+    if (life == null) { if (years < 1) { life = year.e; for (let d = dkOf(cts); d < y0; d++) life += Sim.total(p, d).e; } else life = Sim.annual(p) * years * 0.985; }
     const eng = state.cfg.engine, rev = o => o.exp * eng.feedIn + Math.max(0, o.e - o.exp) * eng.selfPrice;
-    const m = { now, p, snap, today, month, life, spec: today.e / p.kwp, pr: month.h > 0 ? month.e / (p.kwp * month.h) : null,
-      revToday: rev(today), revMonth: rev(month), selfRate: today.e > 0 ? (today.e - today.exp) / today.e : null, autarky: today.load > 0 ? clamp(1 - today.imp / today.load, 0, 1) : null };
+    const m = { now, p, snap, today, month, year, life, spec: today.e / p.kwp, pr: month.h > 0 ? month.e / (p.kwp * month.h) : null,
+      revToday: rev(today), revMonth: rev(month), selfRate: p.meter !== false && today.e > 0 ? (today.e - today.exp) / today.e : null, autarky: today.load > 0 ? clamp(1 - today.imp / today.load, 0, 1) : null };
     this.cache.set(p.id, m); return m;
   },
   /** Aggregate a set of plants into cumulative KPIs. */
   agg(list, now = Date.now()) {
     const ms = list.map(p => this.plant(p, now)), ev = Log.all(now).filter(e => e.plantId && list.some(p => p.id === e.plantId) && !e.ack && e.sev !== 'info');
     const kwp = sum(list, p => p.kwp), eM = sum(ms, m => m.month.e), ref = sum(ms, m => m.p.kwp * m.month.h);
-    return { ms, n: list.length, kwp, pw: sum(ms, m => m.snap.pv), eToday: sum(ms, m => m.today.e), eMonth: eM, eLife: sum(ms, m => m.life),
+    return { ms, n: list.length, kwp, pw: sum(ms, m => m.snap.pv), eToday: sum(ms, m => m.today.e), eMonth: eM, eYear: sum(ms, m => m.year.e), eLife: sum(ms, m => m.life),
       pr: ref > 0 ? eM / ref : null, revToday: sum(ms, m => m.revToday), revMonth: sum(ms, m => m.revMonth),
       co2Life: sum(ms, m => m.life) * state.cfg.engine.co2 / 1000, co2Today: sum(ms, m => m.today.e) * state.cfg.engine.co2,
       crit: ev.filter(e => e.sev === 'critical').length, warn: ev.filter(e => e.sev === 'warning').length };
@@ -890,11 +953,13 @@ const Metrics = {
   elec(p, s, now) {
     const seed = seedOf(p) % 997, on = s.pv > 0.01, frac = clamp(s.pv / p.kwp, 0, 1.1), vn = p.kwp >= 30 ? 650 : 385;
     const w = k => Math.sin(now / (5000 + k * 700) + seed + k), doy = (dkOf(now) % 365);
-    const v1 = on ? vn * (0.9 + 0.1 * Math.min(1, s.irr * 1.4)) + 3 * w(1) : 0, v2 = on ? v1 * 0.985 + 2 * w(2) : 0, pdc = s.pv / 0.976 * 1000;
+    const v1 = on ? vn * (0.9 + 0.1 * Math.min(1, s.irr * 1.4)) + 3 * w(1) : 0, pdc = s.pv / 0.976 * 1000;
+    const wp = String(p.mpptWp || '').split(/[,;\s]+/).map(Number).filter(x => x > 0), share = wp.length ? wp.map(x => x / sum(wp)) : [0.52, 0.48];
+    const mppt = share.map((f, k) => { const v = on ? v1 * (1 - 0.012 * k) + 2 * w(k + 1) : 0; return { v, i: on ? pdc * f / v : 0 }; });
     const pf = on ? clamp(0.998 - 0.035 * (1 - Math.min(1, frac * 5)), 0.9, 1) : 0, off = p.status === 'offline';
     const vac = [231.4, 229.8, 230.6].map((v, i) => v + 3.5 * frac + 0.6 * w(3 + i) + (p.status === 'warning' && i === 0 ? 9.5 : 0));
     const amb = 11 - 9 * Math.cos(2 * Math.PI * (doy - 20) / 365) + 5 * s.irr;
-    return { v1, v2, i1: on ? pdc * 0.52 / v1 : 0, i2: on ? pdc * 0.48 / v2 : 0, vac, iac: vac.map((v, i) => on ? s.pv * 1000 / (3 * v * pf) * (1 + 0.01 * (i - 1)) : 0),
+    return { mppt, vac, iac: vac.map((v, i) => on ? s.pv * 1000 / (3 * v * pf) * (1 + 0.01 * (i - 1)) : 0),
       freq: 50 + 0.018 * w(7), temp: off ? amb : amb + 8 + 30 * frac, pf, irr: s.irr * 1000 };
   }
 };
@@ -969,12 +1034,13 @@ const rgba = (hex, a) => { const n = parseInt(hex.slice(1), 16); return `rgba(${
 
 /* ---------- KPI cards ---------- */
 function kpiFleet(a, plantLabel) {
-  const [pw, pu] = fmtP(a.pw), [et, eu] = fmtE(a.eToday), [em, mu] = fmtE(a.eMonth), [el, lu] = fmtE(a.eLife), n = a.crit + a.warn;
+  const [pw, pu] = fmtP(a.pw), [et, eu] = fmtE(a.eToday), [em, mu] = fmtE(a.eMonth), [ey, yu] = fmtE(a.eYear), [el, lu] = fmtE(a.eLife), n = a.crit + a.warn;
   return [
     { k: 'cap', ico: 'layers', tone: 'cy', lbl: t('k_capacity'), val: fmt(a.kwp, 1), unit: 'kWp', sub: t('s_plants', { n: a.n, c: uniq(a.ms.map(m => m.p.customer)).length }) },
     { k: 'pw', ico: 'zap', tone: 'am', lbl: t(plantLabel ? 'k_power_p' : 'k_power'), val: pw, unit: pu, sub: t('s_util', { p: fmt(a.kwp ? a.pw / a.kwp * 100 : 0, 0) }) },
     { k: 'today', ico: 'sun', tone: 'am', lbl: t('k_today'), val: et, unit: eu, sub: `${fmt(a.kwp ? a.eToday / a.kwp : 0, 2)} kWh/kWp` },
     { k: 'month', ico: 'calendar-days', tone: 'cy', lbl: t('k_month'), val: em, unit: mu, sub: t('s_month_to_date') },
+    { k: 'year', ico: 'calendar-range', tone: 'cy', lbl: t('k_year'), val: ey, unit: yu, sub: t('s_ytd') },
     { k: 'life', ico: 'trending-up', tone: 'vi', lbl: t('k_life'), val: el, unit: lu, sub: t('s_since') },
     { k: 'pr', ico: 'gauge', tone: 'em', lbl: t(plantLabel ? 'k_pr' : 'k_pr_fleet'), val: a.pr == null ? '–' : fmt(a.pr * 100, 1), unit: '%', sub: t('s_mtd') },
     { k: 'co2', ico: 'leaf', tone: 'em', lbl: t('k_co2'), val: fmt(a.co2Life, a.co2Life < 100 ? 1 : 0), unit: t('tons'), sub: `${t('s_lifetime')} · ${t('s_today_v', { v: fmt(a.co2Today, 0) + ' kg' })}` },
@@ -983,12 +1049,13 @@ function kpiFleet(a, plantLabel) {
   ];
 }
 function kpiPlant(m) {
-  const [pw, pu] = fmtP(m.snap.pv), [et, eu] = fmtE(m.today.e), [em, mu] = fmtE(m.month.e), [el, lu] = fmtE(m.life), pct = v => v == null ? '–' : fmt(v * 100, 0);
+  const [pw, pu] = fmtP(m.snap.pv), [et, eu] = fmtE(m.today.e), [em, mu] = fmtE(m.month.e), [ey, yu] = fmtE(m.year.e), [el, lu] = fmtE(m.life), pct = v => v == null ? '–' : fmt(v * 100, 0);
   return [
     { k: 'pw', ico: 'zap', tone: 'am', lbl: t('k_power_p'), val: pw, unit: pu, sub: t('s_util', { p: fmt(m.snap.pv / m.p.kwp * 100, 0) }) },
     { k: 'today', ico: 'sun', tone: 'am', lbl: t('k_today'), val: et, unit: eu, sub: t('s_today_v', { v: fmtEur(m.revToday) }) },
     { k: 'spec', ico: 'bar-chart-3', tone: 'cy', lbl: t('k_spec'), val: fmt(m.spec, 2), unit: 'kWh/kWp', sub: t('s_spec_today') },
     { k: 'month', ico: 'calendar-days', tone: 'cy', lbl: t('k_month'), val: em, unit: mu, sub: `${t('s_month_to_date')} · ${fmtEur(m.revMonth)}` },
+    { k: 'year', ico: 'calendar-range', tone: 'cy', lbl: t('k_year'), val: ey, unit: yu, sub: t('s_ytd') },
     { k: 'life', ico: 'trending-up', tone: 'vi', lbl: t('k_life'), val: el, unit: lu, sub: t('s_since') },
     { k: 'pr', ico: 'gauge', tone: 'em', lbl: t('k_pr'), val: m.pr == null ? '–' : fmt(m.pr * 100, 1), unit: '%', sub: t('s_mtd') },
     { k: 'self', ico: 'home', tone: 'em', lbl: t('k_self'), val: pct(m.selfRate), unit: '%', sub: t('s_of_yield') },
@@ -1064,7 +1131,26 @@ function cfgDaily(list, n, light, o = {}) {
     options: baseOpts(light, { stacked: true, y: t('ax_energy'), unit: 'kWh', xTicks: 16, legend: list.length <= 8, ...o }) };
 }
 /** Deep-dive chart for one installation and timeframe. */
-function cfgPlant(p, tf, light, o = {}) {
+/** Buckets of a navigable period (week / month / year / total) around `anchor`; a..z are inclusive local day numbers. */
+function periodBuckets(p, tf, anchor) {
+  const d = new Date(anchor), y = d.getFullYear(), m = d.getMonth(), mn = t('months').split(','), dkd = (Y, M, D) => dkOf(new Date(Y, M, D, 12).getTime());
+  if (tf === 'week') { const a = dkOf(anchor) - (d.getDay() + 6) % 7; return { title: `${fmtD(dkStart(a))} – ${fmtD(dkStart(a + 6))}`, b: Array.from({ length: 7 }, (_, i) => ({ l: new Date(dkStart(a + i)).toLocaleDateString(loc(), { weekday: 'short', day: '2-digit', month: '2-digit' }), a: a + i, z: a + i })) }; }
+  if (tf === 'month') return { title: `${mn[m]} ${y}`, b: Array.from({ length: new Date(y, m + 1, 0).getDate() }, (_, i) => ({ l: String(i + 1), a: dkd(y, m, i + 1), z: dkd(y, m, i + 1) })) };
+  if (tf === 'year') return { title: String(y), b: mn.map((l, i) => ({ l, a: dkd(y, i, 1), z: dkd(y, i + 1, 0) })) };
+  const yNow = new Date().getFullYear(), y0 = clamp(new Date(p.commissioned || Date.now()).getFullYear() || yNow, yNow - 30, yNow);
+  return { title: y0 === yNow ? String(yNow) : `${y0} – ${yNow}`, b: Array.from({ length: yNow - y0 + 1 }, (_, i) => ({ l: String(y0 + i), a: dkd(y0 + i, 0, 1), z: dkd(y0 + i, 11, 31) })) };
+}
+function bucketSum(p, b, now) {
+  const dk = dkOf(now); if (b.a > dk) return null; const r = { e: 0, exp: 0, imp: 0, load: 0 };
+  for (let d = b.a; d <= Math.min(b.z, dk); d++) { const x = d === dk ? Metrics.plant(p, now).today : Sim.total(p, d); for (const q in r) r[q] += x[q]; }
+  return r;
+}
+/** Energy sums of the period currently selected in the deep-dive view. */
+function periodSum(p, tf, anchor, now = Date.now()) {
+  const list = tf === 'day' ? [bucketSum(p, { a: dkOf(anchor), z: dkOf(anchor) }, now)] : periodBuckets(p, tf, anchor).b.map(b => bucketSum(p, b, now));
+  return list.reduce((s, r) => { if (r) for (const q in s) s[q] += r[q]; return s; }, { e: 0, exp: 0, imp: 0, load: 0 });
+}
+function cfgPlant(p, tf, light, o = {}, anchor = state.anchor) {
   const now = Date.now(), dk = dkOf(now), t0 = dkStart(dk), C = { pv: '#f59e0b', load: '#06b6d4', grid: '#8b5cf6', batt: '#10b981' };
   const line = (label, data, color, extra = {}) => ({ type: 'line', label, data, borderColor: color, backgroundColor: rgba(color, 0.15), borderWidth: 2, pointRadius: 0, pointHoverRadius: 4, tension: 0.35, ...extra });
   if (tf === 'rt') {
@@ -1073,31 +1159,32 @@ function cfgPlant(p, tf, light, o = {}) {
     if (p.battery) ds.push(line(t('d_batt'), r('batt'), C.batt));
     return { type: 'line', data: { labels: ts.map(hhmm), datasets: ds }, options: baseOpts(light, { x: t('ax_time'), y: t('ax_power'), unit: 'kW', dec: 2, xTicks: 10, ...o }) };
   }
-  let labels, rows; // rows: {e, exp, imp, load} per bucket (null = future)
-  if (tf === 'today') {
-    const d = Sim.day(p, dk), pos = (now - t0) / SLOT;
-    labels = Array.from({ length: 24 }, (_, h) => String(h).padStart(2, '0') + ':00');
-    rows = labels.map((_, h) => { if (h * 4 >= pos) return null; const r = { e: 0, exp: 0, imp: 0, load: 0 }; for (let i = h * 4; i < h * 4 + 4 && i < pos; i++) { const w = Math.min(1, pos - i) * 0.25; r.e += d.pv[i] * w; r.load += d.load[i] * w; if (d.grid[i] > 0) r.exp += d.grid[i] * w; else r.imp -= d.grid[i] * w; } return r; });
-  } else if (tf === '12m') {
-    const mn = t('months').split(','), cur = new Date(now); labels = []; rows = [];
-    for (let k = 11; k >= 0; k--) {
-      const a = new Date(cur.getFullYear(), cur.getMonth() - k, 1), b = Math.min(dk, dkOf(new Date(a.getFullYear(), a.getMonth() + 1, 0, 12).getTime())), r = { e: 0, exp: 0, imp: 0, load: 0 };
-      for (let d = dkOf(a.getTime() + 12 * 36e5); d <= b; d++) { const x = d === dk ? Metrics.plant(p, now).today : Sim.total(p, d); for (const q in r) r[q] += x[q]; }
-      labels.push(`${mn[a.getMonth()]} ${String(a.getFullYear()).slice(2)}`); rows.push(r);
-    }
-  } else {
-    const n = tf === '7d' ? 7 : 30, days = Array.from({ length: n }, (_, i) => dk - (n - 1 - i));
-    labels = days.map(d => new Date(dkStart(d)).toLocaleDateString(loc(), { day: '2-digit', month: '2-digit' }));
-    rows = days.map(d => d === dk ? Metrics.plant(p, now).today : Sim.total(p, d));
+  if (tf === 'day') { // 15-minute power curve of the selected day (future slots stay empty)
+    const ad = dkOf(anchor), d = Sim.day(p, ad), a0 = dkStart(ad), cur = ad < dk ? 95 : ad > dk ? -1 : Math.min(95, Math.floor((now - t0) / SLOT));
+    const r = k => Array.from(d[k], (x, i) => i <= cur ? +x.toFixed(2) : null), ds = [line(t('d_pv'), r('pv'), C.pv, { fill: true })];
+    if (p.meter !== false) ds.push(line(t('d_load'), r('load'), C.load));
+    ds.push(line(t('d_grid'), r('grid'), C.grid, { borderDash: [5, 4] })); if (p.battery) ds.push(line(t('d_batt'), r('batt'), C.batt));
+    return { type: 'line', data: { labels: Array.from({ length: 96 }, (_, i) => hhmm(a0 + i * SLOT)), datasets: ds }, options: baseOpts(light, { x: t('ax_time'), y: t('ax_power'), unit: 'kW', dec: 2, xTicks: 13, ...o }) };
   }
-  const v = f => rows.map(r => r ? +f(r).toFixed(2) : null);
-  return { type: 'bar', data: { labels, datasets: [
+  const per = periodBuckets(p, tf, anchor), rows = per.b.map(b => bucketSum(p, b, now)), v = f => rows.map(r => r ? +f(r).toFixed(2) : null);
+  return { type: 'bar', data: { labels: per.b.map(b => b.l), datasets: [
     { label: t('k_self'), data: v(r => Math.max(0, r.e - r.exp)), backgroundColor: '#10b981', stack: 'y', borderRadius: 2, order: 2 },
     { label: t('k_feedin'), data: v(r => r.exp), backgroundColor: '#06b6d4', stack: 'y', borderRadius: 2, order: 2 },
     line(t('d_cons'), v(r => r.load), '#f59e0b', { order: 1, stack: 'c' }), line(t('k_import'), v(r => r.imp), '#8b5cf6', { order: 1, stack: 'i', borderDash: [5, 4] })] },
     options: baseOpts(light, { stacked: true, y: t('ax_energy'), unit: 'kWh', xTicks: 16, ...o }) };
 }
-const plantChartTitle = tf => tf === 'rt' ? t('ch_rt') : tf === 'today' ? t('ch_today') : tf === '12m' ? t('ch_12m') : t('ch_days', { n: tf === '7d' ? 7 : 30 });
+/** Fleet health donut (online / warning / offline). */
+function cfgStatus(list, o = {}) {
+  return { type: 'doughnut', data: { labels: STATUSES.map(s => t('st_' + s)), datasets: [{ data: STATUSES.map(s => list.filter(p => p.status === s).length), backgroundColor: ['#10b981', '#f59e0b', '#f43f5e'], borderWidth: 0, hoverOffset: 4 }] },
+    options: { locale: loc(), responsive: true, maintainAspectRatio: false, cutout: '72%', animation: o.anim === false ? false : { duration: 450 }, plugins: { legend: { display: false } } } };
+}
+const plantChartTitle = (tf, p, anchor = state.anchor) => tf === 'rt' ? t('ch_rt') : tf === 'day' ? t('ch_day', { d: fmtD(anchor) }) : t('ch_period', { d: periodBuckets(p, tf, anchor).title });
+/** Whether the period after the anchored one has already started (enables the "next" arrow). */
+function canNext(tf, anchor) {
+  const a = new Date(anchor), n = new Date(), dk = dkOf(n.getTime());
+  return tf === 'day' ? dkOf(anchor) < dk : tf === 'week' ? dkOf(anchor) - (a.getDay() + 6) % 7 + 7 <= dk : tf === 'month' ? a.getFullYear() * 12 + a.getMonth() < n.getFullYear() * 12 + n.getMonth() : tf === 'year' ? a.getFullYear() < n.getFullYear() : false;
+}
+const impactHtml = kwh => { const co2 = kwh * state.cfg.engine.co2; return `<div class="grid params">${paramHtml([[t('k_co2'), co2 >= 1000 ? fmt(co2 / 1000, 1) : fmt(co2, 1), co2 >= 1000 ? 't' : 'kg'], [t('imp_trees'), fmt(co2 / 20, co2 < 2000 ? 1 : 0), ''], [t('imp_oil'), fmt(kwh * 0.086, 0), t('imp_oil_u')]])}</div><p class="hint">${t('imp_hint')}</p>`; };
 
 /* =====================================================================================
    11. HEADER
@@ -1134,7 +1221,8 @@ function updateTopLive() { $('#alertSlot').innerHTML = alertHtml(); $('#srcSlot'
 /* =====================================================================================
    12. VIEWS
    ===================================================================================== */
-const exportBtns = () => `<button class="btn" data-act="xlsx" data-v="tel">${ic('file-spreadsheet')}${t('ex_tel_xlsx')}</button><button class="btn" data-act="csv" data-v="tel">${ic('table')}${t('ex_tel_csv')}</button><button class="btn pri" data-act="pdf">${ic('file-down')}${t('ex_pdf')}</button>`;
+const aiBtn = () => `<button class="btn" data-act="ai">${ic('sparkles')}${t('ai_btn')}</button>`;
+const exportBtns = () => `${aiBtn()}<button class="btn" data-act="xlsx" data-v="tel">${ic('file-spreadsheet')}${t('ex_tel_xlsx')}</button><button class="btn" data-act="csv" data-v="tel">${ic('table')}${t('ex_tel_csv')}</button><button class="btn pri" data-act="pdf">${ic('file-down')}${t('ex_pdf')}</button>`;
 function logRows(events, compact) {
   if (!events.length) return `<tr><td colspan="9" class="empty">${t('no_log')}</td></tr>`;
   return events.map(e => `<tr class="${e.ack || e.sev === 'info' ? '' : 'unack ' + (e.sev === 'critical' ? 'crit' : '')}${e.plantId ? ' click' : ''}" ${e.plantId ? `data-act="openPlant" data-v="${esc(e.plantId)}"` : ''}>
@@ -1171,10 +1259,12 @@ function viewFleet() {
   const f = state.filters, r = rankData(plants());
   return `<div class="pagehead"><div><h1>${t('fleet_title')}</h1><p>${t('fleet_sub')} · <span id="upd"></span></p></div><div class="sp">${exportBtns()}</div></div>
     ${kpiHtml(kpiFleet(Metrics.agg(plants())))}
-    <div class="grid two">
+    <div class="grid fleetcharts">
       <div class="card"><div class="head"><h3>${ic('area-chart')}${t('ch_stack')}</h3><div class="seg">${['brand', 'customer'].map(m => `<button class="${state.stackMode === m ? 'on' : ''}" data-act="stack" data-v="${m}">${t('by_' + m)}</button>`).join('')}</div></div><div class="chartbox tall"><canvas id="chStack"></canvas></div></div>
       <div class="card"><div class="head"><h3>${ic('bar-chart-horizontal')}${t('ch_rank')} <small>${t(r.useY ? 'yesterday' : 'today')}</small></h3></div><div class="chartbox tall"><canvas id="chRank"></canvas></div>
         <div class="legend"><span><i style="background:#10b981"></i>${t('rank_ok')}</span><span><i style="background:#f59e0b"></i>${t('rank_low')}</span><span><i style="background:#f43f5e"></i>${t('rank_off')}</span></div></div>
+      <div class="card"><div class="head"><h3>${ic('pie-chart')}${t('ch_status')}</h3></div><div class="chartbox" style="height:13rem"><canvas id="chStatus"></canvas><div class="donutc"><b class="num">${plants().length}</b><small>${t('x_plants_n')}</small></div></div>
+        <div class="stlist" style="margin-top:.8rem">${STATUSES.map(s => `<button class="${f.status === s ? 'on' : ''}" data-act="fStatus" data-v="${s}"><span class="chip b-${ST_TONE[s]}"><span class="dot"></span>${t('st_' + s)}</span><b class="num">${plants().filter(p => p.status === s).length}</b></button>`).join('')}</div></div>
     </div>
     <div class="pagehead" style="margin-top:1.4rem"><div><h1 style="font-size:1.15rem">${t('grid_title')}</h1><p id="shown"></p></div></div>
     <div class="filters"><label class="search">${ic('search')}<input class="inp" type="search" placeholder="${t('search')}" value="${esc(f.q)}" data-f="filters.q" data-re="grid" aria-label="${t('search')}"></label>
@@ -1201,6 +1291,7 @@ function viewCustomer() {
       <div class="card"><div class="head"><h3>${ic('bar-chart-3')}${t('ch_cust_30')}</h3></div><div class="chartbox"><canvas id="chDaily"></canvas></div></div></div>
     <div class="card" style="margin-bottom:.85rem"><div class="head"><h3>${ic('sun')}${t('cust_plants')}</h3></div><div class="tblwrap"><table class="tbl"><thead><tr><th>${t('p_id')}</th><th>${t('p_name')}</th><th>${t('p_location')}</th><th>${t('p_brand')}</th><th class="r">kWp</th><th class="r">${t('c_power')}</th><th class="r">${t('k_today')}</th><th class="r">${t('c_spec')}</th><th class="r">${t('k_pr')}</th><th>${t('p_status')}</th></tr></thead>
       <tbody>${list.map(p => { const m = Metrics.plant(p); return `<tr class="click" data-act="openPlant" data-v="${esc(p.id)}"><td><code>${esc(p.id)}</code></td><td><b>${esc(p.name)}</b><br><small class="t-mu">${esc(p.model)}</small></td><td>${esc(p.location)}</td><td>${brandChip(p.brand)}</td><td class="r num">${fmt(p.kwp, 1)}</td><td class="r num">${fmtP(m.snap.pv).join(' ')}</td><td class="r num">${fmtE(m.today.e).join(' ')}</td><td class="r num">${fmt(m.spec, 2)}</td><td class="r num">${m.pr == null ? '–' : fmt(m.pr * 100, 1) + ' %'}</td><td>${statusChip(p.status)}</td></tr>`; }).join('')}</tbody></table></div></div>
+    <div class="card" style="margin-bottom:.85rem"><div class="head"><h3>${ic('leaf')}${t('imp_title')} <small>${t('s_lifetime')}</small></h3></div>${impactHtml(Metrics.agg(list).eLife)}</div>
     ${recentLog(list.map(p => p.id))}`;
 }
 
@@ -1219,7 +1310,7 @@ function flowSvg(p) {
     ${N(90, 200, '#8b5cf6', '<path d="M0-18L-9 16M0-18L9 16M-13-7H13M-9 3H9M-13-7L-6 3M13-7L6 3"/>')}
     <text class="l" x="90" y="258" text-anchor="middle">${t('fl_grid')}</text><text id="fv-grid" x="90" y="279" text-anchor="middle"></text><text class="s" id="fs-grid" x="90" y="296" text-anchor="middle"></text>
     ${N(550, 200, '#06b6d4', '<path d="M-15 14V-3L0-16L15-3V14Z"/><path d="M-4 14V4H4V14"/>')}
-    <text class="l" x="550" y="258" text-anchor="middle">${t('fl_load')}</text><text id="fv-load" x="550" y="279" text-anchor="middle"></text>
+    <text class="l" x="550" y="258" text-anchor="middle">${t('fl_load')}</text><text id="fv-load" x="550" y="279" text-anchor="middle"></text>${p.meter === false ? `<text class="s" x="550" y="296" text-anchor="middle">${t('fl_nometer')}</text>` : ''}
     ${p.battery ? `${N(320, 342, '#10b981', '<rect x="-9" y="-14" width="18" height="29" rx="3"/><path d="M-3-18H3"/><rect id="fg-batt" x="-5.5" y="11" width="11" height="0" rx="1" fill="#10b981" stroke="none"/>')}
     <text class="l" x="372" y="330">${t('fl_batt')} · ${fmt(p.battery, 1)} kWh</text><text id="fv-batt" x="372" y="351"></text><text class="s" id="fs-batt" x="372" y="368"></text>` : `<text class="s" x="320" y="290" text-anchor="middle">${t('fl_nobatt')}</text>`}
   </svg>`;
@@ -1231,14 +1322,14 @@ function updateFlow(p, s, el) {
   };
   set('fl-pv', s.pv); set('fl-load', s.load); set('fl-grid', s.grid, s.grid < 0); set('fl-batt', s.batt, s.batt < 0);
   const P = v => fmtP(Math.abs(v)).join(' ');
-  setTxt('#fv-pv', P(s.pv)); setTxt('#fv-load', P(s.load)); setTxt('#fv-grid', P(s.grid)); setTxt('#fs-grid', Math.abs(s.grid) <= th ? t('fl_idle') : s.grid > 0 ? t('fl_export') : t('fl_import'));
+  setTxt('#fv-pv', P(s.pv)); setTxt('#fv-load', p.meter === false ? '–' : P(s.load)); setTxt('#fv-grid', P(s.grid)); setTxt('#fs-grid', Math.abs(s.grid) <= th ? t('fl_idle') : s.grid > 0 ? t('fl_export') : t('fl_import'));
   setTxt('#fs-inv', `${fmt(el.temp, 1)} °C · ${fmt(el.freq, 2)} Hz`);
   if (p.battery) { setTxt('#fv-batt', `${fmt(s.soc, 0)} % · ${P(s.batt)}`); setTxt('#fs-batt', Math.abs(s.batt) <= th ? t('fl_idle') : s.batt > 0 ? t('fl_charge') : t('fl_discharge'));
     const g = $('#fg-batt'); if (g) { const h = 23 * clamp(s.soc / 100, 0, 1); g.setAttribute('height', h.toFixed(1)); g.setAttribute('y', (11.5 - h).toFixed(1)); } }
 }
 function paramList(p, s, e) {
   const L = ['L1', 'L2', 'L3'];
-  return [[t('el_dc_v', { n: 1 }), fmt(e.v1, 1), 'V'], [t('el_dc_i', { n: 1 }), fmt(e.i1, 1), 'A'], [t('el_dc_v', { n: 2 }), fmt(e.v2, 1), 'V'], [t('el_dc_i', { n: 2 }), fmt(e.i2, 1), 'A'],
+  return [...e.mppt.flatMap((x, k) => [[t('el_dc_v', { n: k + 1 }), fmt(x.v, 1), 'V'], [t('el_dc_i', { n: k + 1 }), fmt(x.i, 1), 'A']]),
     ...L.map((x, i) => [t('el_ac_v', { p: x }), fmt(e.vac[i], 1), 'V']), ...L.map((x, i) => [t('el_ac_i', { p: x }), fmt(e.iac[i], 1), 'A']),
     [t('el_freq'), fmt(e.freq, 2), 'Hz'], [t('el_temp'), fmt(e.temp, 1), '°C'], [t('el_pf'), fmt(e.pf, 3), 'cos φ'], [t('k_spec'), fmt(Metrics.plant(p).spec, 2), 'kWh/kWp'], [t('el_irr'), fmt(e.irr, 0), 'W/m²']];
 }
@@ -1249,14 +1340,20 @@ function viewPlant() {
   const m = Metrics.plant(p), tf = state.timeframe;
   return `<div class="pagehead"><div><h1>${esc(p.name)}</h1><p>${esc(p.customer)} · ${esc(p.location)} · ${t('plant_sub')} · <span id="upd"></span></p></div>
       <div class="sp"><button class="btn" data-act="nav" data-v="fleet">${ic('arrow-left')}${t('back_fleet')}</button>
-      <select class="inp" style="width:auto;max-width:22rem" data-f="selPlant" data-re="view" aria-label="${t('nav_plant')}">${opts(plants().map(x => [x.id, `${x.id} · ${x.name}`]), p.id)}</select><button class="btn pri" data-act="pdf">${ic('file-down')}${t('ex_pdf')}</button></div></div>
+      <select class="inp" style="width:auto;max-width:22rem" data-f="selPlant" data-re="view" aria-label="${t('nav_plant')}">${opts(plants().map(x => [x.id, `${x.id} · ${x.name}`]), p.id)}</select>${aiBtn()}<button class="btn pri" data-act="pdf">${ic('file-down')}${t('ex_pdf')}</button></div></div>
     <div class="filters" style="margin-bottom:.85rem">${statusChip(p.status)}<span id="srcP">${srcChip(m.snap.source)}</span><span class="chip b-mu">${brandChip(p.brand)}</span><span class="chip b-mu">${t('pi_model')}: ${esc(p.model)}</span><span class="chip b-mu">${fmt(p.kwp, 1)} kWp</span>
       <span class="chip b-mu">${t('pi_batt')}: ${p.battery ? fmt(p.battery, 1) + ' kWh' : t('none')}</span><span class="chip b-mu">${t('pi_comm')}: ${p.commissioned ? fmtD(new Date(p.commissioned).getTime()) : '–'}</span><span class="chip b-mu"><code style="background:none">${esc(p.id)}</code></span></div>
     ${kpiHtml(kpiPlant(m))}
     <div class="grid two"><div class="card"><div class="head"><h3>${ic('workflow')}${t('flow_title')}</h3></div>${flowSvg(p)}</div>
-      <div class="card"><div class="head"><h3>${ic('activity')}${plantChartTitle(tf)}</h3><div class="seg">${[['rt', 'tf_rt'], ['today', 'tf_today']].map(([v, k]) => `<button class="${tf === v ? 'on' : ''}" data-act="tf" data-v="${v}">${t(k)}</button>`).join('')}
-        <span style="align-self:center;padding:0 .4rem;font-size:.72rem;color:var(--muted);font-weight:600">${t('tf_hist')}</span>${[['7d', 'tf_7d'], ['30d', 'tf_30d'], ['12m', 'tf_12m']].map(([v, k]) => `<button class="${tf === v ? 'on' : ''}" data-act="tf" data-v="${v}">${t(k)}</button>`).join('')}</div></div>
+      <div class="card"><div class="head"><h3>${ic('activity')}${plantChartTitle(tf, p)}</h3><div class="seg">${['rt', 'day', 'week', 'month', 'year', 'total'].map(v => `<button class="${tf === v ? 'on' : ''}" data-act="tf" data-v="${v}">${t('tf_' + v)}</button>`).join('')}</div></div>
+        ${tf === 'rt' ? '' : `<div class="filters" style="margin-bottom:.5rem">${tf === 'total' ? '' : `<button class="iconbtn" data-act="tfNav" data-v="-1" title="${t('nav_prev')}" aria-label="${t('nav_prev')}">${ic('chevron-left')}</button>
+          <input class="inp" type="date" id="tfDate" style="width:auto;min-width:0" aria-label="${t('tf_date')}" value="${isoLocal(state.anchor).slice(0, 10)}" max="${isoLocal(Date.now()).slice(0, 10)}">
+          <button class="iconbtn" data-act="tfNav" data-v="1" title="${t('nav_next')}" aria-label="${t('nav_next')}"${canNext(tf, state.anchor) ? '' : ' disabled'}>${ic('chevron-right')}</button>`}
+          ${(x => `<span class="chip b-am">${t('d_yield')}: ${fmtE(x.e).join(' ')}</span><span class="chip b-cy">${t('k_feedin')}: ${fmtE(x.exp).join(' ')}</span>${p.meter === false ? '' : `<span class="chip b-mu">${t('d_cons')}: ${fmtE(x.load).join(' ')}</span>`}`)(periodSum(p, tf, state.anchor))}</div>`}
         <div class="chartbox tall"><canvas id="chPlant"></canvas></div></div></div>
+    <div class="grid two"><div class="card"><div class="head"><h3>${ic('image')}${t('photo_title')}</h3>${canEdit() ? `<div style="display:flex;gap:.4rem"><button class="btn sm" data-act="photoUp">${ic('upload')}${t('photo_up')}</button>${state.photos[p.id] ? `<button class="btn sm" data-act="photoRm">${ic('x')}${t('photo_rm')}</button>` : ''}<input type="file" id="photoFile" accept="image/*" hidden></div>` : ''}</div>
+        ${/^data:image\//.test(state.photos[p.id] || '') ? `<img class="photo" src="${esc(state.photos[p.id])}" alt="${esc(p.name)}">` : `<div class="photo none">${t('photo_none')}</div>`}</div>
+      <div class="card"><div class="head"><h3>${ic('leaf')}${t('imp_title')} <small>${t('s_lifetime')}</small></h3></div>${impactHtml(m.life)}</div></div>
     <div class="card" style="margin-bottom:.85rem"><div class="head"><h3>${ic('circuit-board')}${t('el_title')}</h3></div><div class="grid params" id="params"></div></div>
     ${recentLog([p.id])}`;
 }
@@ -1271,7 +1368,7 @@ function viewLog() {
   const all = Log.all(), f = state.logF, open = all.filter(e => !e.ack && e.sev !== 'info'), c = s => open.filter(e => e.sev === s).length;
   const tile = (tone, ico, lbl, v) => `<div class="card kpi"><div class="lbl"><span class="ico b-${tone}">${ic(ico)}</span>${lbl}</div><div class="val num">${v}</div></div>`;
   return `<div class="pagehead"><div><h1>${t('log_title')}</h1><p>${t('log_sub')} · <span id="logShown"></span></p></div>
-      <div class="sp">${canEdit() ? `<button class="btn" data-act="ackAll">${ic('check-check')}${t('ack_all')}</button>` : ''}<button class="btn" data-act="xlsx" data-v="log">${ic('file-spreadsheet')}${t('ex_log_xlsx')}</button><button class="btn" data-act="csv" data-v="log">${ic('table')}${t('ex_log_csv')}</button></div></div>
+      <div class="sp">${canEdit() ? `<button class="btn" data-act="ackAll">${ic('check-check')}${t('ack_all')}</button>` : ''}${aiBtn()}<button class="btn" data-act="xlsx" data-v="log">${ic('file-spreadsheet')}${t('ex_log_xlsx')}</button><button class="btn" data-act="csv" data-v="log">${ic('table')}${t('ex_log_csv')}</button></div></div>
     <div class="grid kpis k4">${tile('rd', 'octagon-alert', `${t('sev_critical')} · ${t('ack_open')}`, c('critical'))}${tile('am', 'triangle-alert', `${t('sev_warning')} · ${t('ack_open')}`, c('warning'))}${tile('cy', 'bell', t('log_unack'), open.length)}${tile('vi', 'list', t('log_total'), all.length)}</div>
     <div class="card"><div class="filters"><label class="search">${ic('search')}<input class="inp" type="search" placeholder="${t('search')}" value="${esc(f.q)}" data-f="logF.q" data-re="log" aria-label="${t('search')}"></label>
       <select class="inp" data-f="logF.sev" data-re="log" aria-label="${t('l_sev')}">${opts([['', `${t('l_sev')}: ${t('all')}`], ...['info', 'warning', 'critical'].map(s => [s, t('sev_' + s)])], f.sev)}</select>
@@ -1282,16 +1379,18 @@ function viewLog() {
 }
 
 /* ---------- Configuration & credentials ---------- */
-state.credOpen = { fronius: true };
-function credCard(b) {
-  const c = state.cfg.creds[b], st = state.credStatus[b], conf = ADAPTERS[b].isConfigured(c);
+state.credOpen = { 'acc-fronius': true };
+function accountCard(c, i) {
+  const b = c.brand, st = state.credStatus[c.id], conf = ADAPTERS[b].isConfigured(c), n = plants().filter(p => accountFor(p) === c).length, url = /^https?:\/\//i.test(c.loginUrl || '') ? c.loginUrl : '';
   const status = !conf ? `<span class="st t-mu">${t('cr_none')}</span>` : !st ? `<span class="st t-am">${t('cr_ready')}</span>` : st.testing ? `<span class="st t-cy">${t('cr_testing')}</span>`
     : st.ok ? `<span class="st t-em">${ic('circle-check')} ${t('cr_ok')}</span>` : `<span class="st t-rd">${ic('circle-x')} ${t('cr_fail')}: ${errText(st)}</span>`;
-  return `<details class="cred" data-brand="${b}"${state.credOpen[b] ? ' open' : ''}><summary><span class="avatar" style="background:${BRANDS[b].color}">${BRANDS[b].name[0]}</span><span>${BRANDS[b].name}<small class="t-mu" style="display:block;font-weight:500">${BRANDS[b].portal}</small></span>${status}</summary>
-    <div class="body"><div class="formgrid">${CRED_FIELDS[b].map(([k, lbl, type]) => `<label class="field"${type === 'list' ? ' style="grid-column:span 2"' : ''}><span>${t(lbl)}</span>${type === 'list'
-      ? `<textarea class="inp" data-f="cfg.creds.${b}.${k}" data-re="cred" spellcheck="false">${esc(c[k])}</textarea>`
-      : `<input class="inp" type="${type}" value="${esc(c[k])}" data-f="cfg.creds.${b}.${k}" data-re="cred" autocomplete="${type === 'password' ? 'new-password' : 'off'}" spellcheck="false">`}</label>`).join('')}</div>
-      <p class="hint">${t('cfg_userpass_hint')}</p><div style="margin-top:.7rem"><button class="btn" data-act="testCred" data-v="${b}">${ic('plug-zap')}${t('cr_test')}</button></div></div></details>`;
+  const inp = (k, lbl, type) => `<label class="field"${type === 'list' ? ' style="grid-column:span 2"' : ''}><span>${esc(t(lbl))}</span>${type === 'list'
+    ? `<textarea class="inp" data-f="cfg.accounts.${i}.${k}" data-re="cred" spellcheck="false">${esc(c[k])}</textarea>`
+    : `<input class="inp" type="${type}" value="${esc(c[k])}" data-f="cfg.accounts.${i}.${k}" data-re="cred" autocomplete="${type === 'password' ? 'new-password' : 'off'}" spellcheck="false">`}</label>`;
+  return `<details class="cred" data-acc="${esc(c.id)}"${state.credOpen[c.id] ? ' open' : ''}><summary><span class="avatar" style="background:${BRANDS[b].color}">${esc(BRANDS[b].name[0])}</span><span>${esc(c.label)}<small class="t-mu" style="display:block;font-weight:500">${esc(BRANDS[b].name)} · ${esc(BRANDS[b].portal)} · ${t('acc_plants', { n })}</small></span>${status}</summary>
+    <div class="body"><div class="formgrid">${inp('label', 'acc_label', 'text')}${CRED_FIELDS[b].map(f => inp(...f)).join('')}</div>
+      <p class="hint">${t('cfg_userpass_hint')}</p><div style="margin-top:.7rem;display:flex;gap:.5rem;flex-wrap:wrap"><button class="btn" data-act="testCred" data-v="${esc(c.id)}">${ic('plug-zap')}${t('cr_test')}</button>
+      ${url ? `<a class="btn" href="${esc(url)}" target="_blank" rel="noopener noreferrer">${ic('external-link')}${t('acc_open')}</a>` : ''}<span style="flex:1"></span><button class="btn danger" data-act="accDel" data-v="${esc(c.id)}">${ic('trash-2')}${t('acc_del')}</button></div></div></details>`;
 }
 function viewConfig() {
   const e = state.cfg.engine, numF = (k, lbl, step, hint) => `<label class="field"><span>${t(lbl)}</span><input class="inp" type="number" step="${step}" min="0" value="${esc(e[k])}" data-f="cfg.engine.${k}" data-re="cfg">${hint ? `<small>${t(hint)}</small>` : ''}</label>`;
@@ -1302,11 +1401,19 @@ function viewConfig() {
         <label class="field" style="grid-column:span 2"><span>${t('cfg_proxy')}</span><input class="inp" type="url" value="${esc(e.proxy)}" placeholder="https://…/?url=" data-f="cfg.engine.proxy" data-re="cfg" spellcheck="false"><small>${t('cfg_proxy_hint')}</small></label>
         ${numF('poll', 'cfg_poll', 10, 'cfg_poll_hint')}${numF('feedIn', 'cfg_feed', 0.001)}${numF('selfPrice', 'cfg_selfp', 0.01)}${numF('co2', 'cfg_co2', 0.01)}</div>
       <div style="margin-top:.8rem"><button class="btn" data-act="pollNow">${ic('refresh-cw')}${t('cfg_poll_now')}</button></div></div>
-    <div class="card" style="margin-bottom:.85rem"><div class="head"><h3>${ic('key-round')}${t('cfg_creds')}</h3></div><div class="note">${ic('shield-alert')}<span>${t('cfg_sec')}</span></div>${Object.keys(BRANDS).map(credCard).join('')}</div>
+    <div class="card" style="margin-bottom:.85rem"><div class="head"><h3>${ic('key-round')}${t('cfg_creds')} <small>${accounts().length}</small></h3><div style="display:flex;gap:.4rem"><select class="inp" id="accBrand" style="width:auto" aria-label="${t('p_brand')}">${opts(Object.keys(BRANDS).map(b => [b, BRANDS[b].name]), 'fronius')}</select><button class="btn pri" data-act="accAdd">${ic('plus')}${t('acc_add')}</button></div></div>
+      <div class="note">${ic('shield-alert')}<span>${t('cfg_sec')}</span></div><p class="hint" style="margin:0 0 .7rem">${t('acc_hint')}</p>${accounts().map(accountCard).join('')}</div>
     <div class="card" style="margin-bottom:.85rem"><div class="head"><h3>${ic('sun')}${t('cfg_fleet')} <small>${plants().length}</small></h3><button class="btn pri" data-act="plantEdit" data-v="">${ic('plus')}${t('cfg_add_plant')}</button></div>
       <div class="tblwrap"><table class="tbl"><thead><tr><th>${t('p_id')}</th><th>${t('p_name')}</th><th>${t('p_customer')}</th><th>${t('p_location')}</th><th class="r">kWp</th><th>${t('p_brand')}</th><th>${t('p_model')}</th><th class="r">${t('p_batt')}</th><th>${t('p_status')}</th><th>${t('actions')}</th></tr></thead>
       <tbody>${plants().map(p => `<tr><td><code>${esc(p.id)}</code></td><td><b>${esc(p.name)}</b></td><td>${esc(p.customer)}</td><td>${esc(p.location)}</td><td class="r num">${fmt(p.kwp, 1)}</td><td>${brandChip(p.brand)}</td><td>${esc(p.model)}</td><td class="r num">${p.battery ? fmt(p.battery, 1) : '–'}</td><td>${statusChip(p.status)}</td>
         <td class="nowrap"><button class="btn sm" data-act="plantEdit" data-v="${esc(p.id)}" title="${t('edit')}" aria-label="${t('edit')}">${ic('pencil')}</button> <button class="btn sm danger" data-act="plantDel" data-v="${esc(p.id)}" title="${t('del')}" aria-label="${t('del')}">${ic('trash-2')}</button></td></tr>`).join('')}</tbody></table></div></div>
+    <div class="card" style="margin-bottom:.85rem"><div class="head"><h3>${ic('sparkles')}${t('cfg_ai')}</h3></div>
+      <div class="formgrid"><label class="field"><span>${t('ai_key')}</span><input class="inp" type="password" value="${esc(state.cfg.ai.key)}" data-f="cfg.ai.key" data-re="cfg" autocomplete="new-password" spellcheck="false" placeholder="sk-or-…"></label>
+        <label class="field"><span>${t('ai_model')}</span><input class="inp" value="${esc(state.cfg.ai.model)}" data-f="cfg.ai.model" data-re="cfg" spellcheck="false"><small>${t('ai_model_hint')}</small></label></div>
+      <p class="hint">${t('ai_privacy')}</p></div>
+    <div class="card" style="margin-bottom:.85rem"><div class="head"><h3>${ic('lock')}${t('lock_card')}</h3><button class="btn" data-act="lockNow">${ic('lock')}${t('lock_now')}</button></div>
+      <div class="filters" style="margin:0"><input class="inp" type="password" id="newPwd" placeholder="${t('lock_new')}" aria-label="${t('lock_new')}" autocomplete="new-password"><button class="btn" data-act="pwdSave">${ic('key-round')}${t('lock_set')}</button></div>
+      <p class="hint">${t('lock_hint')}</p></div>
     <div class="card"><div class="head"><h3>${ic('database-backup')}${t('cfg_backup')}</h3></div><p class="hint" style="margin:0 0 .7rem">${t('cfg_backup_hint')}</p>
       <div class="filters" style="margin:0"><button class="btn" data-act="cfgExport">${ic('download')}${t('cfg_export')}</button><button class="btn" data-act="cfgImport">${ic('upload')}${t('cfg_import')}</button>
       <label style="display:flex;gap:.4rem;align-items:center;font-size:.82rem"><input type="checkbox" id="inclCreds"> ${t('cfg_incl')}</label><span style="flex:1"></span><button class="btn danger" data-act="cfgReset">${ic('rotate-ccw')}${t('cfg_reset')}</button>
@@ -1316,12 +1423,12 @@ function viewConfig() {
 /* ---------- render / live loop ---------- */
 function drawCharts(anim) {
   const L = isLight(), o = { anim };
-  if (state.view === 'fleet') { mkChart('chStack', cfgStack(plants(), state.stackMode, L, o)); mkChart('chRank', cfgRank(plants(), L, o)); }
+  if (state.view === 'fleet') { mkChart('chStack', cfgStack(plants(), state.stackMode, L, o)); mkChart('chRank', cfgRank(plants(), L, o)); mkChart('chStatus', cfgStatus(plants(), o)); }
   else if (state.view === 'customer') { mkChart('chStack', cfgStack(custPlants(), 'plant', L, o)); mkChart('chDaily', cfgDaily(custPlants(), 30, L, o)); }
   else if (state.view === 'plant' && plantById(state.selPlant)) mkChart('chPlant', cfgPlant(plantById(state.selPlant), state.timeframe, L, o));
 }
 function render() {
-  if (state.view === 'config' && !canEdit()) state.view = 'fleet';
+  if (state.view === 'config' && !(canEdit() && state.unlocked)) state.view = 'fleet';
   killCharts(); renderTop();
   const v = $('#view'); v.style.animation = 'none'; void v.offsetWidth; v.style.animation = '';
   v.innerHTML = ({ fleet: viewFleet, customer: viewCustomer, plant: viewPlant, log: viewLog, config: viewConfig })[state.view]();
@@ -1362,7 +1469,7 @@ function userModal(u, isNew) {
   draw();
 }
 function plantModal(p) {
-  const isNew = !p, d = p || { id: 'P-' + String(plants().length + 1).padStart(3, '0'), name: '', customer: '', location: '', lat: 51, kwp: '', brand: 'fronius', model: '', battery: 0, status: 'online', commissioned: new Date().toISOString().slice(0, 10), extId: '' };
+  const isNew = !p, d = p || { id: 'P-' + String(plants().length + 1).padStart(3, '0'), name: '', customer: '', location: '', lat: 51, kwp: '', brand: 'fronius', model: '', battery: 0, status: 'online', commissioned: new Date().toISOString().slice(0, 10), extId: '', accountId: '', meter: true, mpptWp: '' };
   const F = (id, lbl, val, attr = '', hint = '') => `<label class="field"><span>${t(lbl)}</span><input class="inp" id="${id}" value="${esc(val)}" ${attr}>${hint ? `<small>${t(hint)}</small>` : ''}</label>`;
   $('#modalRoot').innerHTML = `<div class="overlay" data-act="overlay"><div class="modal" role="dialog" aria-modal="true"><h2>${ic('sun')}${t(isNew ? 'cfg_add_plant' : 'cfg_edit_plant')}</h2><div class="formgrid">
     ${F('pId', 'p_id', d.id, isNew ? '' : 'disabled')}${F('pName', 'p_name', d.name)}${F('pCust', 'p_customer', d.customer, 'list="custList"')}<datalist id="custList">${customers().map(c => `<option value="${esc(c)}">`).join('')}</datalist>
@@ -1370,9 +1477,56 @@ function plantModal(p) {
     <label class="field"><span>${t('p_brand')}</span><select class="inp" id="pBrand">${opts(Object.keys(BRANDS).map(b => [b, BRANDS[b].name]), d.brand)}</select></label>
     ${F('pModel', 'p_model', d.model)}${F('pBatt', 'p_batt', d.battery, 'type="number" step="0.1" min="0"')}
     <label class="field"><span>${t('p_status')}</span><select class="inp" id="pStatus">${opts(STATUSES.map(s => [s, t('st_' + s)]), d.status)}</select></label>
-    ${F('pComm', 'p_comm', d.commissioned, 'type="date"')}${F('pLat', 'p_lat', d.lat, 'type="number" step="0.01" min="-70" max="70"', 'p_lat_hint')}${F('pExt', 'p_ext', d.extId, 'spellcheck="false"', 'p_ext_hint')}</div>
+    ${F('pComm', 'p_comm', d.commissioned, 'type="date"')}${F('pLat', 'p_lat', d.lat, 'type="number" step="0.01" min="-70" max="70"', 'p_lat_hint')}${F('pExt', 'p_ext', d.extId, 'spellcheck="false"', 'p_ext_hint')}
+    <label class="field"><span>${t('p_account')}</span><select class="inp" id="pAcc">${opts([['', t('acc_auto')], ...accounts().map(a => [a.id, `${BRANDS[a.brand].name} – ${a.label}`])], d.accountId)}</select></label>
+    <label class="field"><span>${t('p_meter')}</span><select class="inp" id="pMeter">${opts([['true', t('yes')], ['false', t('no')]], String(d.meter !== false))}</select></label>
+    ${F('pMppt', 'p_mppt', d.mpptWp, 'spellcheck="false"', 'p_mppt_hint')}</div>
     <div class="foot"><button class="btn" data-act="closeModal">${t('cancel')}</button><button class="btn pri" data-act="plantSave" data-v="${isNew ? '' : esc(d.id)}">${ic('check')}${t('save')}</button></div></div></div>`;
   icons(); (isNew ? $('#pName') : $('#pModel')).focus();
+}
+
+function lockModal() {
+  $('#modalRoot').innerHTML = `<div class="overlay" data-act="overlay"><div class="modal" role="dialog" aria-modal="true" style="width:min(24rem,100%)"><h2>${ic('lock')}${t('lock_title')}</h2>
+    <label class="field"><span>${t('lock_pwd')}</span><input class="inp" type="password" id="lockPwd" autocomplete="off"></label>
+    <div class="foot"><button class="btn" data-act="closeModal">${t('cancel')}</button><button class="btn pri" data-act="unlock">${ic('lock-open')}${t('lock_unlock')}</button></div></div></div>`;
+  icons(); $('#lockPwd').focus();
+}
+function aiModal() {
+  const has = !!state.cfg.ai.key.trim();
+  $('#modalRoot').innerHTML = `<div class="overlay" data-act="overlay"><div class="modal" role="dialog" aria-modal="true"><h2>${ic('sparkles')}${t('ai_title')}</h2>
+    ${has ? `<label class="field"><span>${t('ai_q')}</span><textarea class="inp" id="aiQ" style="font-family:inherit;font-size:.86rem" placeholder="${t('ai_q_ph')}"></textarea></label><p class="hint">${t('ai_privacy')}</p><div id="aiOut" class="aiout" hidden></div>`
+      : `<div class="note info">${ic('info')}<span>${t('ai_nokey')}</span></div>`}
+    <div class="foot"><button class="btn" data-act="closeModal">${t('close')}</button>${has ? `<button class="btn pri" data-act="aiRun">${ic('sparkles')}${t('ai_run')}</button>` : ''}</div></div></div>`;
+  icons();
+}
+/** Compact JSON snapshot of the current view for the language model. */
+function aiContext() {
+  const now = Date.now(), v = state.view, p = v === 'plant' ? plantById(state.selPlant) : null, list = p ? [p] : v === 'customer' ? custPlants() : plants();
+  const o = { generated: isoLocal(now), scope: p ? 'single installation' : v === 'customer' ? 'customer ' + state.selCustomer : 'entire fleet', dataSource: srcLabel(),
+    kpis: (p ? kpiPlant(Metrics.plant(p, now)) : kpiFleet(Metrics.agg(list, now))).map(k => `${k.lbl}: ${k.val} ${k.unit} (${k.sub})`),
+    installations: list.map(x => { const m = Metrics.plant(x, now); return { id: x.id, name: x.name, customer: x.customer, location: x.location, brand: BRANDS[x.brand].name, model: x.model, kWp: x.kwp, batteryKWh: x.battery || 0, status: x.status, source: m.snap.source,
+      powerKW: r2(m.snap.pv), todayKWh: r2(m.today.e, 1), specificYieldToday: r2(m.spec, 3), monthKWh: r2(m.month.e, 0), yearKWh: r2(m.year.e, 0), prMonthPct: r2(m.pr == null ? null : m.pr * 100, 1) }; }),
+    notifications: (v === 'log' ? Log.filtered() : Log.all(now).filter(e => !e.plantId || list.some(x => x.id === e.plantId))).slice(0, 30).map(e => ({ time: isoLocal(e.ts), severity: e.sev, installation: e.plant || 'data engine', brand: BRANDS[e.brand].name, code: e.code, description: e.en || Log.desc(e), acknowledged: e.ack })) };
+  if (p) { const m = Metrics.plant(p, now), dk = dkOf(now); o.electrical = paramList(p, m.snap, Metrics.elec(p, m.snap, now)).map(x => x.join(' ')); o.last7DaysKWh = Array.from({ length: 7 }, (_, i) => r2(i === 6 ? m.today.e : Sim.total(p, dk - 6 + i).e, 1)); }
+  return JSON.stringify(o);
+}
+async function aiRun(btn) {
+  const out = $('#aiOut'), q = $('#aiQ').value.trim(), ctl = new AbortController(), timer = setTimeout(() => ctl.abort(), 90000);
+  btn.disabled = true; out.hidden = false; out.textContent = t('ai_busy');
+  try {
+    let res;
+    try { res = await fetch('https://openrouter.ai/api/v1/chat/completions', { method: 'POST', signal: ctl.signal, headers: { Authorization: 'Bearer ' + state.cfg.ai.key.trim(), 'Content-Type': 'application/json', 'X-Title': 'Solar Fleet Control' },
+      body: JSON.stringify({ model: state.cfg.ai.model.trim() || 'openrouter/auto', max_tokens: 1200, messages: [
+        { role: 'system', content: `You are an operations & maintenance analyst for photovoltaic plants. Answer in ${state.lang === 'de' ? 'German' : 'English'}, concisely, in plain text without markdown tables. Use only the supplied data and never invent values. Values whose source is "sim" are simulated, not metered — say so when it matters.` },
+        { role: 'user', content: (q || t('ai_default')) + '\n\nDATA (JSON):\n' + aiContext() }] }) }); }
+    catch (e) { throw new ApiError(e.name === 'AbortError' ? 'timeout' : 'ainet'); }
+    const j = await res.json().catch(() => null);
+    if (!res.ok) throw new ApiError(res.status === 401 || res.status === 403 ? 'auth' : res.status === 429 ? 'rate' : 'api', (j && j.error && j.error.message) || res.status);
+    const txt = j && j.choices && j.choices[0] && j.choices[0].message && j.choices[0].message.content;
+    if (!txt) throw new ApiError('parse');
+    if ($('#aiOut')) $('#aiOut').textContent = String(txt).trim();
+  } catch (e) { if ($('#aiOut')) $('#aiOut').innerHTML = `<span class="t-rd">${e.kind === 'ainet' ? t('ai_net') : errText(e)}</span>`; }
+  finally { clearTimeout(timer); btn.disabled = false; }
 }
 
 /* =====================================================================================
@@ -1390,7 +1544,7 @@ const srcLabel = () => Live.liveCount() ? `${t('badge_live')} ${Live.liveCount()
 const Sheets = {
   kpi(list) {
     const a = Metrics.agg(list), rows = [[t('app_title')], [t('x_generated'), isoLocal(Date.now())], [t('x_operator'), `${me().name} (${t('role_' + me().role)})`], [t('x_source'), srcLabel()], [],
-      [t('x_metric'), t('x_value'), t('x_unit')], [t('x_plants_n'), a.n, ''], [t('k_capacity'), r2(a.kwp, 1), 'kWp'], [t('k_power'), r2(a.pw), 'kW'], [t('k_today'), r2(a.eToday, 1), 'kWh'], [t('k_month'), r2(a.eMonth / 1000, 3), 'MWh'],
+      [t('x_metric'), t('x_value'), t('x_unit')], [t('x_plants_n'), a.n, ''], [t('k_capacity'), r2(a.kwp, 1), 'kWp'], [t('k_power'), r2(a.pw), 'kW'], [t('k_today'), r2(a.eToday, 1), 'kWh'], [t('k_month'), r2(a.eMonth / 1000, 3), 'MWh'], [t('k_year'), r2(a.eYear / 1000, 3), 'MWh'],
       [t('k_life'), r2(a.eLife / 1000, 1), 'MWh'], [t('k_pr_fleet'), r2(a.pr == null ? null : a.pr * 100, 1), '%'], [t('k_co2'), r2(a.co2Life, 1), 't'], [`${t('k_rev')} (${t('s_mtd')})`, r2(a.revMonth), 'EUR'], [`${t('k_rev')} (${t('today')})`, r2(a.revToday), 'EUR'],
       [`${t('k_faults')} – ${t('sev_critical')}`, a.crit, ''], [`${t('k_faults')} – ${t('sev_warning')}`, a.warn, ''], [],
       [t('f_customer'), t('x_plants_n'), 'kWp', t('p_live'), t('p_today'), t('p_month'), t('p_pr')]];
@@ -1464,7 +1618,7 @@ function buildReport() {
   if (v === 'plant' && plantById(state.selPlant)) {
     const p = plantById(state.selPlant), m = Metrics.plant(p, now), tf = state.timeframe; list = [p];
     title = p.name; subtitle = `${t('rp_plant')} · ${p.customer} · ${p.location}`; kpis = kpiPlant(m); file = `report_${slug(p.id)}_${slug(p.name)}`;
-    charts = [[plantChartTitle(tf), cfgPlant(p, tf, true, R)]]; if (tf !== '30d') charts.push([t('ch_days', { n: 30 }), cfgPlant(p, '30d', true, R)]);
+    charts = [[plantChartTitle(tf, p), cfgPlant(p, tf, true, R)]]; if (tf !== 'month') charts.push([plantChartTitle('month', p, now), cfgPlant(p, 'month', true, R, now)]);
     extra = `<div class="rpt-block"><h2>${t('grid_title')}</h2><table><tr><th>${t('p_id')}</th><th>${t('p_brand')}</th><th>${t('p_model')}</th><th>${t('p_kwp')}</th><th>${t('p_batt')}</th><th>${t('p_comm')}</th><th>${t('p_status')}</th></tr>
       <tr><td>${esc(p.id)}</td><td>${BRANDS[p.brand].name}</td><td>${esc(p.model)}</td><td>${fmt(p.kwp, 1)}</td><td>${p.battery ? fmt(p.battery, 1) : '–'}</td><td>${p.commissioned ? fmtD(new Date(p.commissioned).getTime()) : '–'}</td><td>${t('st_' + p.status)}</td></tr></table></div>
       <div class="rpt-block"><h2>${t('el_title')}</h2><table><tr><th>${t('x_metric')}</th><th>${t('x_value')}</th><th>${t('x_metric')}</th><th>${t('x_value')}</th></tr>${(l => l.reduce((s, x, i) => i % 2 ? s : s + `<tr><td>${x[0]}</td><td>${x[1]} ${x[2]}</td><td>${l[i + 1] ? l[i + 1][0] : ''}</td><td>${l[i + 1] ? l[i + 1][1] + ' ' + l[i + 1][2] : ''}</td></tr>`, ''))(paramList(p, m.snap, Metrics.elec(p, m.snap, now)))}</table></div>`;
@@ -1502,12 +1656,12 @@ window.addEventListener('afterprint', () => { $('#reportStage').innerHTML = ''; 
 
 function exportConfig() {
   const incl = $('#inclCreds') && $('#inclCreds').checked;
-  const data = { app: 'solar-fleet-dashboard', version: 1, exported: new Date().toISOString(), engine: state.cfg.engine, plants: state.cfg.plants, users: state.users, ...(incl ? { creds: state.cfg.creds } : {}) };
+  const data = { app: 'solar-fleet-dashboard', version: 1, exported: new Date().toISOString(), engine: state.cfg.engine, plants: state.cfg.plants, users: state.users, photos: state.photos, ...(incl ? { accounts: state.cfg.accounts, ai: state.cfg.ai } : {}) };
   download(`solar_fleet_config_${stamp()}.json`, new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' }));
 }
 function sanitizePlant(p, i) {
   return { id: String(p.id || 'P-' + (i + 1)).slice(0, 24), name: String(p.name || ''), customer: String(p.customer || ''), location: String(p.location || ''), lat: clamp(+p.lat || 51, -70, 70), kwp: Math.max(0.1, +p.kwp || 1),
-    brand: BRANDS[p.brand] ? p.brand : 'fronius', model: String(p.model || ''), battery: Math.max(0, +p.battery || 0), status: STATUSES.includes(p.status) ? p.status : 'online', commissioned: String(p.commissioned || ''), extId: String(p.extId || ''), statusSince: +p.statusSince || 0 };
+    brand: BRANDS[p.brand] ? p.brand : 'fronius', model: String(p.model || ''), battery: Math.max(0, +p.battery || 0), status: STATUSES.includes(p.status) ? p.status : 'online', commissioned: String(p.commissioned || ''), extId: String(p.extId || ''), accountId: String(p.accountId || ''), meter: p.meter !== false && p.meter !== 'false', mpptWp: String(p.mpptWp || '').replace(/[^0-9.,; ]/g, ''), statusSince: +p.statusSince || 0 };
 }
 function importConfig(text) {
   try {
@@ -1515,12 +1669,14 @@ function importConfig(text) {
     if (!d || d.app !== 'solar-fleet-dashboard' || !Array.isArray(d.plants) || !d.plants.length) throw new Error('shape');
     const seen = new Set(); state.cfg.plants = d.plants.map(sanitizePlant).filter(p => !seen.has(p.id) && seen.add(p.id));
     if (d.engine && typeof d.engine === 'object') { const e = { ...defaultEngine() }; for (const k in e) if (typeof d.engine[k] === typeof e[k]) e[k] = d.engine[k]; state.cfg.engine = e; }
-    if (d.creds && typeof d.creds === 'object') for (const b in state.cfg.creds) if (d.creds[b]) for (const k in state.cfg.creds[b]) if (typeof d.creds[b][k] === 'string') state.cfg.creds[b][k] = d.creds[b][k];
+    if (Array.isArray(d.accounts) && sanitizeAccounts(d.accounts).length) state.cfg.accounts = sanitizeAccounts(d.accounts);
+    if (d.ai && typeof d.ai.key === 'string' && typeof d.ai.model === 'string') state.cfg.ai = { key: d.ai.key, model: d.ai.model };
     if (Array.isArray(d.users) && d.users.length) {
       state.users = d.users.slice(0, 30).map((u, i) => ({ id: String(u.id || 'u' + i), name: String(u.name || 'User').slice(0, 60), role: ROLES.includes(u.role) ? u.role : 'om_engineer', avatar: +u.avatar || 0, img: /^data:image\//.test(u.img || '') ? u.img : '' }));
       if (!state.users.some(u => u.id === state.activeUser)) state.activeUser = state.users[0].id;
       Store.set('users', state.users); Store.set('activeUser', state.activeUser);
     }
+    if (d.photos && typeof d.photos === 'object') { state.photos = {}; for (const k in d.photos) if (/^data:image\//.test(d.photos[k]) && plantById(k)) state.photos[k] = d.photos[k]; Store.set('photos', state.photos); }
     state.credStatus = {}; saveCfg(); toast(t('cfg_imp_ok', { n: state.cfg.plants.length }), 'ok'); render();
   } catch (e) { toast(t('cfg_imp_bad'), 'err'); }
 }
@@ -1529,11 +1685,11 @@ function importConfig(text) {
    15. ACTIONS & EVENT WIRING
    ===================================================================================== */
 const Actions = {
-  nav(el) { state.view = el.dataset.v; state.menuOpen = false; render(); window.scrollTo({ top: 0 }); },
+  nav(el) { state.menuOpen = false; if (el.dataset.v === 'config' && !state.unlocked) return lockModal(); state.view = el.dataset.v; render(); window.scrollTo({ top: 0 }); },
   lang(el) { state.lang = el.dataset.v; Store.set('lang', state.lang); Log.cache = null; render(); },
   theme() { state.theme = isLight() ? 'dark' : 'light'; Store.set('theme', state.theme); render(); },
   menu() { state.menuOpen = !state.menuOpen; renderTop(); icons(); },
-  user(el) { state.activeUser = el.dataset.v; Store.set('activeUser', state.activeUser); state.menuOpen = false; toast(t('user_switched', { n: esc(me().name) }), 'ok', 2500); render(); },
+  user(el) { state.unlocked = false; state.activeUser = el.dataset.v; Store.set('activeUser', state.activeUser); state.menuOpen = false; toast(t('user_switched', { n: esc(me().name) }), 'ok', 2500); render(); },
   userEdit() { state.menuOpen = false; renderTop(); userModal(me(), false); },
   userAdd() { state.menuOpen = false; renderTop(); userModal({ id: 'u' + Date.now(), name: '', role: 'om_engineer', avatar: state.users.length % AVATAR_BG.length, img: '' }, true); },
   avPick(el) { state.draftUser.avatar = +el.dataset.v; state.draftUser.img = ''; state.redrawUser(); },
@@ -1549,30 +1705,44 @@ const Actions = {
   closeModal, overlay(el, ev) { if (ev.target === el) closeModal(); },
   openPlant(el) { state.selPlant = el.dataset.v; state.view = 'plant'; render(); window.scrollTo({ top: 0 }); },
   stack(el) { state.stackMode = el.dataset.v; render(); },
-  tf(el) { state.timeframe = el.dataset.v; render(); },
+  fStatus(el) { state.filters.status = state.filters.status === el.dataset.v ? '' : el.dataset.v; render(); const g = $('#plantGrid'); if (g) g.scrollIntoView({ behavior: 'smooth', block: 'center' }); },
+  tf(el) { state.timeframe = el.dataset.v; state.anchor = Math.min(state.anchor, Date.now()); render(); },
+  tfNav(el) {
+    const s = +el.dataset.v, d = new Date(state.anchor), tf = state.timeframe;
+    const n = tf === 'day' ? state.anchor + s * DAY : tf === 'week' ? state.anchor + s * 7 * DAY : tf === 'month' ? new Date(d.getFullYear(), d.getMonth() + s, 1, 12).getTime() : new Date(d.getFullYear() + s, 0, 1, 12).getTime();
+    state.anchor = Math.min(n, Date.now()); render();
+  },
+  photoUp() { $('#photoFile').click(); },
+  photoRm() { delete state.photos[state.selPlant]; Store.set('photos', state.photos); render(); },
   ack(el, ev) { ev.stopPropagation(); Log.ack([el.dataset.v]); toast(t('ack_n', { n: 1 }), 'ok', 2000); render(); },
   ackAll() { const ids = Log.filtered().filter(e => !e.ack && e.sev !== 'info').map(e => e.id); if (ids.length) Log.ack(ids); toast(t('ack_n', { n: ids.length }), 'ok', 2500); render(); },
   xlsx(el) { exportXlsx(el.dataset.v); }, csv(el) { exportCsv(el.dataset.v); }, pdf(el) { exportPdf(el); },
   async pollNow(el) { el.disabled = true; await Live.poll(true); if (state.view === 'config') render(); },
   async testCred(el) {
-    const b = el.dataset.v, c = state.cfg.creds[b]; state.credStatus[b] = { testing: true }; state.credOpen[b] = true; render();
-    try { const v = await ADAPTERS[b].test(c); state.credStatus[b] = { ok: true }; toast(t('cr_ok_msg', { b: BRANDS[b].name, v: fmtP(v.pv || 0).join(' ') }), 'ok'); }
-    catch (e) { state.credStatus[b] = { ok: false, kind: e.kind || 'network', detail: e.detail }; toast(`<b>${BRANDS[b].name}</b>: ${errText(e)}`, 'err', 8000); }
+    const c = accounts().find(a => a.id === el.dataset.v); if (!c) return; state.credStatus[c.id] = { testing: true }; state.credOpen[c.id] = true; render();
+    try { const v = await ADAPTERS[c.brand].test(c); state.credStatus[c.id] = { ok: true }; toast(t('cr_ok_msg', { b: esc(c.label), v: fmtP(v.pv || 0).join(' ') }), 'ok'); }
+    catch (e) { state.credStatus[c.id] = { ok: false, kind: e.kind || 'network', detail: e.detail }; toast(`<b>${esc(c.label)}</b>: ${errText(e)}`, 'err', 8000); }
     if (state.view === 'config') render();
   },
+  accAdd() { const b = $('#accBrand').value, a = newAccount(b, `${BRANDS[b].name} ${accounts().filter(x => x.brand === b).length + 1}`); accounts().push(a); state.credOpen[a.id] = true; saveCfg(); render(); },
+  accDel(el) { const c = accounts().find(a => a.id === el.dataset.v); if (!c || !confirm(t('acc_del_q', { n: c.label }))) return; state.cfg.accounts = accounts().filter(a => a !== c); plants().forEach(p => { if (p.accountId === c.id) p.accountId = ''; }); delete Live.reported[c.id]; saveCfg(); render(); },
   plantEdit(el) { plantModal(el.dataset.v ? plantById(el.dataset.v) : null); },
-  plantDel(el) { const p = plantById(el.dataset.v); if (p && confirm(t('cfg_del_plant', { n: p.name }))) { state.cfg.plants = plants().filter(x => x !== p); saveCfg(); render(); } },
+  plantDel(el) { const p = plantById(el.dataset.v); if (p && confirm(t('cfg_del_plant', { n: p.name }))) { state.cfg.plants = plants().filter(x => x !== p); delete state.photos[p.id]; Store.set('photos', state.photos); saveCfg(); render(); } },
   plantSave(el) {
     const old = el.dataset.v ? plantById(el.dataset.v) : null, g = id => $('#' + id).value.trim();
-    const d = sanitizePlant({ id: old ? old.id : g('pId'), name: g('pName'), customer: g('pCust'), location: g('pLoc'), lat: g('pLat'), kwp: g('pKwp'), brand: g('pBrand'), model: g('pModel'), battery: g('pBatt'), status: g('pStatus'), commissioned: g('pComm'), extId: g('pExt') }, plants().length);
+    const d = sanitizePlant({ id: old ? old.id : g('pId'), name: g('pName'), customer: g('pCust'), location: g('pLoc'), lat: g('pLat'), kwp: g('pKwp'), brand: g('pBrand'), model: g('pModel'), battery: g('pBatt'), status: g('pStatus'), commissioned: g('pComm'), extId: g('pExt'), accountId: g('pAcc'), meter: g('pMeter'), mpptWp: g('pMppt') }, plants().length);
     if (!g(old ? 'pName' : 'pId') || !d.name || !d.customer || !(+g('pKwp') > 0)) return toast(t('cfg_req'), 'err');
     if (!old && plantById(d.id)) return toast(t('cfg_id_dup'), 'err');
     d.statusSince = d.status === 'online' ? 0 : old && old.status === d.status ? old.statusSince : Date.now();
     if (old) Object.assign(old, d); else state.cfg.plants.push(d);
     saveCfg(); closeModal(); toast(t('cfg_saved'), 'ok', 2000); render();
   },
+  ai: aiModal, aiRun(el) { aiRun(el); },
+  unlock() { if (pwdHash($('#lockPwd').value) === Store.get('cfgPwd', CFG_PWD_DEFAULT)) { state.unlocked = true; state.view = 'config'; closeModal(); render(); window.scrollTo({ top: 0 }); } else { toast(t('lock_bad'), 'err', 3000); $('#lockPwd').select(); } },
+  lockNow() { state.unlocked = false; state.view = 'fleet'; render(); },
+  pwdSave() { const v = $('#newPwd').value; if (v.length < 4) return toast(t('lock_short'), 'err'); Store.set('cfgPwd', pwdHash(v)); $('#newPwd').value = ''; toast(t('lock_changed'), 'ok'); },
   cfgExport: exportConfig, cfgImport() { $('#impFile').click(); },
-  cfgReset() { if (!confirm(t('cfg_reset_q'))) return; state.cfg = { engine: defaultEngine(), creds: defaultCreds(), plants: defaultPlants() }; state.credStatus = {}; Live.data = {}; Store.del('liveCache'); state.sysEvents = []; Store.set('sysEvents', []); state.acked = {}; Store.set('acked', {}); saveCfg(); render(); }
+  cfgReset() { if (!confirm(t('cfg_reset_q'))) return; state.cfg = { engine: defaultEngine(), ai: { key: '', model: 'openrouter/auto' }, accounts: defaultAccounts(), plants: defaultPlants() }; state.credStatus = {}; Live.data = {}; Store.del('liveCache'); state.sysEvents = []; Store.set('sysEvents', []); state.acked = {}; Store.set('acked', {}); state.photos = {}; Store.set('photos', {}); saveCfg(); render(); }
 };
 document.addEventListener('click', ev => {
   const el = ev.target.closest('[data-act]');
@@ -1585,19 +1755,28 @@ document.addEventListener('input', ev => {
   const re = el.dataset.re;
   if (re === 'grid') renderPlantGrid(); else if (re === 'log') renderLogTable(); else if (re === 'view') render();
   else if (re === 'cfg') { saveCfg(); } else if (re === 'cfgview') { saveCfg(); render(); }
-  else if (re === 'cred') { const b = el.dataset.f.split('.')[2]; delete state.credStatus[b]; if (ADAPTERS[b]._tok) ADAPTERS[b]._tok = null; saveCfg(); }
+  else if (re === 'cred') { const a = accounts()[+el.dataset.f.split('.')[2]]; if (a) { delete state.credStatus[a.id]; ADAPTERS[a.brand]._tok = null; } saveCfg(); }
 });
 document.addEventListener('change', ev => {
   const el = ev.target;
   if (el.id === 'impFile' && el.files[0]) { const r = new FileReader(); r.onload = () => importConfig(String(r.result)); r.readAsText(el.files[0]); el.value = ''; }
+  if (el.id === 'tfDate' && el.value) { const v = new Date(el.value + 'T12:00').getTime(); if (isFinite(v)) { state.anchor = Math.min(v, Date.now()); render(); } }
+  if (el.id === 'photoFile' && el.files[0]) { // downscale to max. 900 px so the photo fits into localStorage
+    const img = new Image(), url = URL.createObjectURL(el.files[0]), id = state.selPlant;
+    img.onload = () => { const k = Math.min(1, 900 / Math.max(img.width, img.height)), c = document.createElement('canvas'); c.width = Math.round(img.width * k); c.height = Math.round(img.height * k); c.getContext('2d').drawImage(img, 0, 0, c.width, c.height); URL.revokeObjectURL(url);
+      const prev = state.photos[id]; state.photos[id] = c.toDataURL('image/jpeg', 0.8);
+      if (!Store.set('photos', state.photos) && Store.persistent) { if (prev) state.photos[id] = prev; else delete state.photos[id]; Store.set('photos', state.photos); toast(t('photo_big'), 'err'); }
+      render(); };
+    img.onerror = () => { URL.revokeObjectURL(url); toast(t('err_img'), 'err'); }; img.src = url;
+  }
   if (el.id === 'avFile' && el.files[0]) { // downscale to a 128 px square JPEG so it fits comfortably into localStorage
     const img = new Image(), url = URL.createObjectURL(el.files[0]);
     img.onload = () => { const c = document.createElement('canvas'), s = Math.min(img.width, img.height); c.width = c.height = 128; c.getContext('2d').drawImage(img, (img.width - s) / 2, (img.height - s) / 2, s, s, 0, 0, 128, 128); URL.revokeObjectURL(url); state.draftUser.img = c.toDataURL('image/jpeg', 0.85); state.redrawUser(); };
     img.onerror = () => { URL.revokeObjectURL(url); toast(t('err_img'), 'err'); }; img.src = url;
   }
 });
-document.addEventListener('toggle', ev => { const d = ev.target; if (d.matches && d.matches('details.cred')) state.credOpen[d.dataset.brand] = d.open; }, true);
-document.addEventListener('keydown', ev => { if (ev.key === 'Escape') { if ($('#modalRoot').firstChild) closeModal(); else if (state.menuOpen) { state.menuOpen = false; renderTop(); icons(); } } });
+document.addEventListener('toggle', ev => { const d = ev.target; if (d.matches && d.matches('details.cred')) state.credOpen[d.dataset.acc] = d.open; }, true);
+document.addEventListener('keydown', ev => { if (ev.key === 'Enter' && ev.target.id === 'lockPwd') Actions.unlock(); if (ev.key === 'Escape') { if ($('#modalRoot').firstChild) closeModal(); else if (state.menuOpen) { state.menuOpen = false; renderTop(); icons(); } } });
 let rz; window.addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(() => drawCharts(false), 250); });
 
 /* =====================================================================================
