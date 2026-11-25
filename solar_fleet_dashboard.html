@@ -71,6 +71,7 @@ h1,h2,h3{margin:0;font-weight:650;letter-spacing:-.01em}
 .iconbtn:hover{color:var(--text);border-color:var(--border2);transform:translateY(-1px)}
 .badge{display:inline-flex;align-items:center;gap:.4rem;padding:.3rem .65rem;border-radius:2rem;font-size:.72rem;font-weight:700;letter-spacing:.04em;white-space:nowrap;border:1px solid transparent}
 .badge.live{background:var(--em-bg);color:var(--em);border-color:var(--em)}
+.badge.imp{background:var(--cy-bg);color:var(--cy);border-color:var(--cy)}
 .badge.sim{background:var(--am-bg);color:var(--am);border-color:var(--am)}
 .dot{width:.55rem;height:.55rem;border-radius:50%;background:currentColor;position:relative;flex:none}
 .pulse::after{content:"";position:absolute;inset:-.28rem;border-radius:50%;border:2px solid currentColor;animation:pulse 1.6s ease-out infinite}
@@ -476,6 +477,18 @@ const I18N = {
   adv_title: ['▸ Advanced settings (usually not needed)', '▸ Erweiterte Einstellungen (meist nicht nötig)'],
   adv_hint: ['Portal user name and password are kept only as a note for you. Manufacturers do not let a web page log in with them — data access works with the key above.', 'Portal-Benutzername und -Passwort werden nur als Notiz für Sie gespeichert. Die Hersteller erlauben einer Webseite keine Anmeldung damit – der Datenzugriff läuft über den Schlüssel oben.'],
   cfg_proxy_what: ['Why a proxy? Browsers do not allow this page to read data directly from the manufacturer portals. A proxy is a small relay service that fetches the data on the page\'s behalf and passes it on. Without one the dashboard keeps showing simulated values.', 'Wozu ein Proxy? Browser erlauben dieser Seite nicht, Daten direkt aus den Herstellerportalen zu lesen. Ein Proxy ist ein kleiner Vermittlungsdienst, der die Daten stellvertretend abholt und weiterreicht. Ohne Proxy zeigt das Dashboard weiterhin simulierte Werte.'],
+  di_btn: ['Import data', 'Daten importieren'], di_title: ['Import portal export (CSV / Excel)', 'Portal-Export importieren (CSV / Excel)'],
+  di_intro: ['Export a report or chart as CSV or Excel in the manufacturer portal (Fronius: Analyse / Reports, FoxESS: download button in Analysis) and load the file here. No API key and no proxy needed.', 'Im Herstellerportal einen Bericht oder ein Diagramm als CSV oder Excel exportieren (Fronius: Analyse / Reports, FoxESS: Download-Schaltfläche in der Analyse) und die Datei hier laden. Kein API-Schlüssel und kein Proxy nötig.'],
+  di_pick: ['Choose file', 'Datei wählen'], di_other: ['Other file', 'Andere Datei'], di_plant: ['Installation', 'Anlage'], di_col: ['Column with PV production', 'Spalte mit PV-Erzeugung'], di_unit: ['Unit of this column', 'Einheit dieser Spalte'],
+  di_cum: ['Values are running meter readings (cumulative)', 'Werte sind fortlaufende Zählerstände (kumuliert)'],
+  di_prev: ['{n} values · {d} days ({a} – {b}) · {e} in total · resolution: {r}', '{n} Werte · {d} Tage ({a} – {b}) · {e} gesamt · Auflösung: {r}'], di_res_d: ['daily', 'täglich'], di_res_m: ['{m} min', '{m} Min'],
+  di_apply: ['Import', 'Importieren'], di_done: ['{d} days imported for {p}.', '{d} Tage für {p} importiert.'],
+  di_nodate: ['No date / time column found in this file.', 'Keine Datums-/Zeitspalte in dieser Datei gefunden.'], di_nonum: ['No column with numbers found in this file.', 'Keine Zahlenspalte in dieser Datei gefunden.'],
+  di_power_daily: ['Daily values need an energy unit (Wh, kWh or MWh).', 'Tageswerte benötigen eine Energieeinheit (Wh, kWh oder MWh).'], di_coarse: ['This file contains monthly or coarser values — please export daily or finer data.', 'Diese Datei enthält Monats- oder gröbere Werte – bitte Tageswerte oder feinere Daten exportieren.'],
+  di_full: ['Browser storage is full — the imported data could not be saved.', 'Browser-Speicher voll – die importierten Daten konnten nicht gespeichert werden.'], di_xlsx: ['Excel library unavailable — please export as CSV.', 'Excel-Bibliothek nicht verfügbar – bitte als CSV exportieren.'],
+  di_cov: ['Imported: {d} days, latest {b}', 'Importiert: {d} Tage, zuletzt {b}'], di_clear: ['Remove imported data', 'Importierte Daten entfernen'], di_clear_q: ['Remove all imported data of “{n}”?', 'Alle importierten Daten von „{n}“ entfernen?'],
+  di_gap: ['Days without imported data (plants with imports)', 'Tage ohne importierte Daten (Anlagen mit Import)'], di_gap_zero: ['Show as zero — measured data only', 'Als null anzeigen – nur Messdaten'], di_gap_sim: ['Fill with simulation', 'Mit Simulation auffüllen'],
+  src_file: ['Imported', 'Importiert'], badge_imp: ['IMPORTED DATA', 'IMPORTIERTE DATEN'], badge_imp_tip: ['{n} of {m} installations show imported portal data; the others are simulated.', '{n} von {m} Anlagen zeigen importierte Portaldaten; die übrigen sind simuliert.'],
   ch_status: ['Plant status', 'Anlagenstatus'],
   months: ['Jan,Feb,Mar,Apr,May,Jun,Jul,Aug,Sep,Oct,Nov,Dec', 'Jan,Feb,Mär,Apr,Mai,Jun,Jul,Aug,Sep,Okt,Nov,Dez']
 };
@@ -531,7 +544,7 @@ function defaultPlants() {
     P('P-014', 'EFH Familie Schneider', 'Familie Schneider (privat)', 'Leipzig, DE', 51.34, 11.2, 'solax', 'X3-Hybrid-10.0 G4', 11.6, 'online', '2023-05-30')
   ];
 }
-const defaultEngine = () => ({ mode: 'auto', proxy: '', poll: 300, feedIn: 0.082, selfPrice: 0.27, co2: 0.38 });
+const defaultEngine = () => ({ mode: 'auto', proxy: '', fillGaps: '', poll: 300, feedIn: 0.082, selfPrice: 0.27, co2: 0.38 });
 const defaultUsers = () => ([
   { id: 'u1', name: 'Katrin Vogel', role: 'asset_manager', avatar: 0, img: '' },
   { id: 'u2', name: 'Jonas Becker', role: 'om_engineer', avatar: 3, img: '' },
@@ -550,7 +563,7 @@ const state = {
   activeUser: Store.get('activeUser', 'u1'),
   acked: Store.get('acked', {}),
   sysEvents: Store.get('sysEvents', []),
-  selCustomer: '', selPlant: '', timeframe: 'rt', anchor: Date.now(), stackMode: 'brand', photos: Store.get('photos', {}),
+  selCustomer: '', selPlant: '', timeframe: 'rt', anchor: Date.now(), stackMode: 'brand', photos: Store.get('photos', {}), meas: Store.get('meas', {}), imp: null,
   filters: { q: '', customer: '', brand: '', status: '' },
   logF: { q: '', sev: '', customer: '', brand: '', ack: '' },
   credStatus: {}, menuOpen: false, unlocked: false
@@ -592,6 +605,15 @@ const Sim = {
     const cap = +p.battery || 0, pLim = cap / 2, comm = p.commissioned ? new Date(p.commissioned + 'T00:00').getTime() || 0 : 0;
     let soc = cap ? 0.2 + 0.25 * rnd(seed, dk, 5) : 0;
     d = { pv: new Float32Array(96), load: new Float32Array(96), batt: new Float32Array(96), grid: new Float32Array(96), soc: new Float32Array(96), irr: new Float32Array(96) };
+    // Imported portal data (see Meas) replaces the simulated PV curve: 15-minute values directly, daily totals by scaling the simulated day shape.
+    let mPv = null; const ms = state.meas[p.id];
+    if (ms) {
+      const sl = ms.s[dk], de = ms.d[dk];
+      if (sl) mPv = sl;
+      else if (de != null) { const ref = this.day({ ...p, id: p.id + '#sim', seedId: p.seedId || p.id, status: 'online', commissioned: '' }, dk); let se = 0; for (let i = 0; i < 96; i++) se += ref.pv[i]; mPv = Array.from(ref.pv, x => se > 0 ? x * de / (se * 0.25) : 0); }
+      else if (!state.cfg.engine.fillGaps) mPv = new Array(96).fill(0);
+      d.meas = sl || de != null ? 1 : 0;
+    }
     for (let i = 0; i < 96; i++) {
       const h = (i + 0.5) / 4, hk = Math.floor(h), ts = t0 + i * SLOT;
       const sinEl = Math.sin(phi) * Math.sin(decl) + Math.cos(phi) * Math.cos(decl) * Math.cos((h - noon) * 15 * RAD);
@@ -600,7 +622,7 @@ const Sim = {
       const g = clear * clamp(cb + n * 0.55 * (1 - Math.abs(cb - 0.6)), 0.06, 1);
       let der = ts < comm ? 0 : 1; // no generation before commissioning
       if (der && p.status !== 'online' && ts >= (p.statusSince || 0)) der = p.status === 'offline' ? 0 : 0.66;
-      const pv = p.kwp * g * prBase * (1 - 0.05 * g) * der;
+      const pv = mPv ? +mPv[i] || 0 : p.kwp * g * prBase * (1 - 0.05 * g) * der;
       const jit = 0.88 + 0.24 * rnd(seed, dk, 200 + i);
       const load = p.meter === false ? 0 : resid // without a smart meter consumption is unknown → treated as full feed-in
         ? p.kwp * (0.035 + 0.10 * bump(h, 7.3, 1.2) + 0.17 * bump(h, 19.2, 2)) * loadF * jit
@@ -920,7 +942,7 @@ const Metrics = {
   cache: new Map(),
   /** Current snapshot of a plant incl. data source. */
   snap(p, now) {
-    const s = Sim.at(p, now), l = Live.get(p); s.source = 'sim';
+    const s = Sim.at(p, now), l = Live.get(p); s.source = Meas.has(p) ? 'file' : 'sim';
     if (l) {
       const v = l.v; s.source = l.source; s.pv = v.pv;
       if (v.batt != null) s.batt = v.batt; if (v.soc != null) s.soc = v.soc;
@@ -945,7 +967,7 @@ const Metrics = {
     let life = snap.eTotal;
     if (life == null) { if (years < 1) { life = year.e; for (let d = dkOf(cts); d < y0; d++) life += Sim.total(p, d).e; } else life = Sim.annual(p) * years * 0.985; }
     const eng = state.cfg.engine, rev = o => o.exp * eng.feedIn + Math.max(0, o.e - o.exp) * eng.selfPrice;
-    const m = { now, p, snap, today, month, year, life, spec: today.e / p.kwp, pr: month.h > 0 ? month.e / (p.kwp * month.h) : null,
+    const m = { now, p, snap, today, month, year, life, spec: today.e / p.kwp, pr: month.h > 0 && !Meas.has(p) ? month.e / (p.kwp * month.h) : null, // no PR for imported data: irradiation is not measured
       revToday: rev(today), revMonth: rev(month), selfRate: p.meter !== false && today.e > 0 ? (today.e - today.exp) / today.e : null, autarky: today.load > 0 ? clamp(1 - today.imp / today.load, 0, 1) : null };
     this.cache.set(p.id, m); return m;
   },
@@ -989,7 +1011,8 @@ const Log = {
     for (const p of plants()) {
       const seed = seedOf(p), cat = FAULTS[p.brand] || [];
       if (!cat.length) continue;
-      for (let o = 0; o < 21; o++) {
+      // sample events are generated only for purely simulated plants — never for plants showing imported or live data
+      for (let o = 0; o < 21 && !Meas.has(p) && !Live.get(p); o++) {
         const d = dkNow - o; if (rnd(seed, d, 50) > 0.16) continue;
         const ts = dkStart(d) + (7 + rnd(seed, d, 51) * 10) * 36e5; if (ts > now) continue;
         const r = rnd(seed, d, 52), sev = r < 0.45 ? 'info' : r < 0.88 ? 'warning' : 'critical', pool = cat.filter(f => f[1] === sev);
@@ -1019,6 +1042,85 @@ const Log = {
 };
 
 /* =====================================================================================
+   8b. FILE IMPORT  (CSV / Excel exports from the manufacturer portals — works without API keys or proxy)
+   ===================================================================================== */
+/** Imported measurements per plant: d = {dayNumber: kWh}, s = {dayNumber: [96 × kW]} (15-minute curves, newest 45 days kept). */
+const Meas = {
+  has(p) { const m = state.meas[p.id]; return !!m && Object.keys(m.d).length > 0; },
+  stats(id) { const m = state.meas[id]; if (!m) return null; const k = Object.keys(m.d).map(Number).sort((a, b) => a - b); return k.length ? { n: k.length, from: k[0], to: k[k.length - 1] } : null; },
+  merge(id, res) {
+    const m = state.meas[id] || (state.meas[id] = { d: {}, s: {} });
+    for (const k in res.days) m.d[k] = +res.days[k].toFixed(3);
+    for (const k in res.slots) m.s[k] = res.slots[k].map(x => +(+x || 0).toFixed(2));
+    Object.keys(m.s).map(Number).sort((a, b) => b - a).slice(45).forEach(k => delete m.s[k]);
+    this.save();
+  },
+  clear(id) { delete state.meas[id]; this.save(); },
+  save() { if (!Store.set('meas', state.meas) && Store.persistent) toast(t('di_full'), 'err'); Sim.reset(); }
+};
+function parseCsv(text) {
+  text = text.replace(/^\ufeff/, ''); const head = text.split(/\r?\n/).filter(l => l.trim()).slice(0, 8);
+  const sep = head.some(l => l.includes(';')) ? ';' : head.some(l => l.includes('\t')) ? '\t' : ',', rows = []; let row = [], cur = '', q = false;
+  for (let i = 0; i < text.length; i++) {
+    const ch = text[i];
+    if (q) { if (ch === '"') { if (text[i + 1] === '"') { cur += '"'; i++; } else q = false; } else cur += ch; }
+    else if (ch === '"') q = true; else if (ch === sep) { row.push(cur); cur = ''; } else if (ch === '\n') { row.push(cur); rows.push(row); row = []; cur = ''; } else if (ch !== '\r') cur += ch;
+  }
+  if (cur !== '' || row.length) { row.push(cur); rows.push(row); }
+  return rows;
+}
+/** Timestamp (ms) from a Date cell or a text like 25.11.2026 14:25, 25/11/2026 14:25:00 (day first) or 2026-11-25T14:25. */
+function parseDate(v) {
+  if (v instanceof Date) return isNaN(v) ? null : Math.round(v.getTime() / 6e4) * 6e4;
+  if (typeof v !== 'string') return null; const s = v.trim(); let m;
+  if ((m = s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})(?:[T ]+(\d{1,2}):(\d{2})(?::(\d{2}))?)?/))) return new Date(+m[1], m[2] - 1, +m[3], +(m[4] || 0), +(m[5] || 0), +(m[6] || 0)).getTime();
+  if ((m = s.match(/^(\d{1,2})[./](\d{1,2})[./](\d{4})(?:[ ,T]+(\d{1,2}):(\d{2})(?::(\d{2}))?)?/))) return new Date(+m[3], m[2] - 1, +m[1], +(m[4] || 0), +(m[5] || 0), +(m[6] || 0)).getTime();
+  return null;
+}
+/** Number from a cell; understands German (1.234,56) and English (1,234.56) notation. */
+function parseNum(v) {
+  if (typeof v === 'number') return isFinite(v) ? v : null; if (typeof v !== 'string') return null;
+  let s = v.replace(/[^0-9,.\-eE]/g, ''); if (!/\d/.test(s)) return null;
+  const c = s.lastIndexOf(','), d = s.lastIndexOf('.');
+  s = c > d ? s.replace(/\./g, '').replace(',', '.') : s.replace(/,/g, '');
+  const n = parseFloat(s); return isFinite(n) ? n : null;
+}
+/** Find the date column, the first data row and all numeric columns (with a unit guess from the header). */
+function analyzeTable(rows) {
+  const width = Math.max(0, ...rows.map(r => r.length)); let dc = -1, best = 1;
+  for (let c = 0; c < width; c++) { const n = rows.filter(r => parseDate(r[c]) != null).length; if (n > best) { best = n; dc = c; } }
+  if (dc < 0) return { err: 'di_nodate' };
+  const first = rows.findIndex(r => parseDate(r[dc]) != null), data = rows.slice(first).filter(r => parseDate(r[dc]) != null), cols = [];
+  for (let c = 0; c < width; c++) {
+    if (c === dc || data.filter(r => parseNum(r[c]) != null).length < data.length * 0.5) continue;
+    const label = [rows[first - 2], rows[first - 1]].map(r => r && r[c] != null ? String(r[c]).trim() : '').filter(Boolean).join(' ') || `#${c + 1}`;
+    cols.push({ idx: c, label, unit: /MWh/i.test(label) ? 'MWh' : /kWh/i.test(label) ? 'kWh' : /Wh/i.test(label) ? 'Wh' : /kW/i.test(label) ? 'kW' : /[\[(]\s*W\s*[\])]/.test(label) ? 'W' : '' });
+  }
+  if (!cols.length) return { err: 'di_nonum' };
+  const pick = cols.find(c => /pv|solar|produ|erzeug|ertrag|generation|yield/i.test(c.label)) || cols.find(c => /energ|power|leistung/i.test(c.label)) || cols[0];
+  const ts = data.map(r => parseDate(r[dc])).sort((a, b) => a - b), diffs = ts.slice(1).map((x, i) => x - ts[i]).filter(x => x > 0).sort((a, b) => a - b);
+  return { dc, data, cols, pick: pick.idx, delta: diffs.length ? diffs[Math.floor(diffs.length / 2)] : DAY };
+}
+/** Turn the chosen column into daily energy (kWh) and, for intraday files, 15-minute power curves (kW). */
+function buildImport(im) {
+  const an = im.an, k = { W: 0.001, kW: 1, Wh: 0.001, kWh: 1, MWh: 1000 }[im.unit], energy = /h$/.test(im.unit), daily = an.delta >= 20 * 36e5;
+  if (an.delta > 3 * DAY) return { err: 'di_coarse' }; if (daily && !energy) return { err: 'di_power_daily' };
+  let pts = an.data.map(r => ({ t: parseDate(r[an.dc]), v: parseNum(r[im.col]) })).filter(x => x.v != null).sort((a, b) => a.t - b.t);
+  if (im.cum) pts = pts.slice(1).map((x, i) => ({ t: daily ? x.t : pts[i].t, v: Math.max(0, x.v - pts[i].v) }));
+  const days = {}, acc = {}, dh = an.delta / 36e5, span = Math.max(1, Math.round(an.delta / SLOT));
+  for (const x of pts) {
+    const dk = dkOf(x.t), v = x.v * k;
+    if (daily) { days[dk] = (days[dk] || 0) + v; continue; }
+    const a = acc[dk] || (acc[dk] = { s: new Array(96).fill(0), n: new Array(96).fill(0) }), i0 = Math.floor((x.t - dkStart(dk)) / SLOT), kw = energy ? v / dh : v;
+    for (let j = 0; j < span && i0 + j < 96; j++) if (i0 + j >= 0) { a.s[i0 + j] += kw; a.n[i0 + j]++; }
+  }
+  const slots = {};
+  for (const dk in acc) { slots[dk] = acc[dk].s.map((x, i) => acc[dk].n[i] ? Math.max(0, x / acc[dk].n[i]) : 0); days[dk] = sum(slots[dk]) * 0.25; }
+  const keys = Object.keys(days).map(Number).sort((a, b) => a - b);
+  return keys.length ? { days, slots, n: pts.length, d: keys.length, from: keys[0], to: keys[keys.length - 1], total: sum(keys, x => days[x]), daily } : { err: 'di_nonum' };
+}
+
+/* =====================================================================================
    9. UI HELPERS
    ===================================================================================== */
 const icons = () => { try { window.lucide && window.lucide.createIcons(); } catch (e) { /* icons are decorative */ } };
@@ -1036,7 +1138,7 @@ const opts = (list, sel) => list.map(([v, l]) => `<option value="${esc(v)}"${Str
 const brandChip = b => `<span class="brandchip"><i style="background:${BRANDS[b].color}"></i>${BRANDS[b].name}</span>`;
 const statusChip = s => `<span class="chip b-${ST_TONE[s]}"><span class="dot${s !== 'online' ? ' pulse' : ''}"></span>${t('st_' + s)}</span>`;
 const sevChip = s => `<span class="chip b-${SEV_TONE[s]}">${s === 'critical' ? '<span class="dot pulse"></span>' : ''}${t('sev_' + s)}</span>`;
-const srcChip = s => `<span class="chip ${s === 'live' ? 'b-em' : s === 'cached' ? 'b-cy' : 'b-mu'}">${t('src_' + s)}</span>`;
+const srcChip = s => `<span class="chip ${s === 'live' ? 'b-em' : s === 'cached' ? 'b-cy' : s === 'file' ? 'b-vi' : 'b-mu'}">${t('src_' + s)}</span>`;
 const setPath = (o, path, v) => { const k = path.split('.'); const last = k.pop(); k.reduce((a, x) => a[x], o)[last] = v; };
 const setTxt = (sel, v) => { const el = $(sel); if (el && el.textContent !== String(v)) el.textContent = v; };
 const rgba = (hex, a) => { const n = parseInt(hex.slice(1), 16); return `rgba(${n >> 16},${(n >> 8) & 255},${n & 255},${a})`; };
@@ -1207,7 +1309,7 @@ function alertHtml() {
 function srcHtml() {
   const n = Live.liveCount(), m = plants().length;
   return n ? `<span class="badge live" title="${t('badge_live_tip', { n, m })}"><span class="dot pulse"></span>${t('badge_live')} ${n}/${m}</span>`
-    : `<span class="badge sim" title="${t('badge_sim_tip')}"><span class="dot"></span>${t('badge_sim')}</span>`;
+    : (k => k ? `<span class="badge imp" title="${t('badge_imp_tip', { n: k, m })}"><span class="dot"></span>${t('badge_imp')} ${k}/${m}</span>` : `<span class="badge sim" title="${t('badge_sim_tip')}"><span class="dot"></span>${t('badge_sim')}</span>`)(plants().filter(p => Meas.has(p)).length);
 }
 function renderTop() {
   const u = me(), nOpen = Log.open().length;
@@ -1349,8 +1451,8 @@ function viewPlant() {
   const m = Metrics.plant(p), tf = state.timeframe;
   return `<div class="pagehead"><div><h1>${esc(p.name)}</h1><p>${esc(p.customer)} · ${esc(p.location)} · ${t('plant_sub')} · <span id="upd"></span></p></div>
       <div class="sp"><button class="btn" data-act="nav" data-v="fleet">${ic('arrow-left')}${t('back_fleet')}</button>
-      <select class="inp" style="width:auto;max-width:22rem" data-f="selPlant" data-re="view" aria-label="${t('nav_plant')}">${opts(plants().map(x => [x.id, `${x.id} · ${x.name}`]), p.id)}</select>${aiBtn()}<button class="btn pri" data-act="pdf">${ic('file-down')}${t('ex_pdf')}</button></div></div>
-    <div class="filters" style="margin-bottom:.85rem">${statusChip(p.status)}<span id="srcP">${srcChip(m.snap.source)}</span><span class="chip b-mu">${brandChip(p.brand)}</span><span class="chip b-mu">${t('pi_model')}: ${esc(p.model)}</span><span class="chip b-mu">${fmt(p.kwp, 1)} kWp</span>
+      <select class="inp" style="width:auto;max-width:22rem" data-f="selPlant" data-re="view" aria-label="${t('nav_plant')}">${opts(plants().map(x => [x.id, `${x.id} · ${x.name}`]), p.id)}</select>${canEdit() ? `<button class="btn" data-act="importOpen" data-v="${esc(p.id)}">${ic('file-up')}${t('di_btn')}</button>` : ''}${aiBtn()}<button class="btn pri" data-act="pdf">${ic('file-down')}${t('ex_pdf')}</button></div></div>
+    <div class="filters" style="margin-bottom:.85rem">${statusChip(p.status)}<span id="srcP">${srcChip(m.snap.source)}</span>${(c => c ? `<span class="chip b-vi">${t('di_cov', { d: c.n, b: fmtD(dkStart(c.to)) })}</span>${canEdit() ? `<button class="btn sm" data-act="impClear" data-v="${esc(p.id)}">${ic('x')}${t('di_clear')}</button>` : ''}` : '')(Meas.stats(p.id))}<span class="chip b-mu">${brandChip(p.brand)}</span><span class="chip b-mu">${t('pi_model')}: ${esc(p.model)}</span><span class="chip b-mu">${fmt(p.kwp, 1)} kWp</span>
       <span class="chip b-mu">${t('pi_batt')}: ${p.battery ? fmt(p.battery, 1) + ' kWh' : t('none')}</span><span class="chip b-mu">${t('pi_comm')}: ${p.commissioned ? fmtD(new Date(p.commissioned).getTime()) : '–'}</span><span class="chip b-mu"><code style="background:none">${esc(p.id)}</code></span></div>
     ${kpiHtml(kpiPlant(m))}
     <div class="grid two"><div class="card"><div class="head"><h3>${ic('workflow')}${t('flow_title')}</h3></div>${flowSvg(p)}</div>
@@ -1410,7 +1512,8 @@ function viewConfig() {
       <div class="formgrid"><label class="field"><span>${t('cfg_mode')}</span><select class="inp" data-f="cfg.engine.mode" data-re="cfgview">${opts([['auto', t('cfg_mode_auto')], ['sim', t('cfg_mode_sim')]], e.mode)}</select></label>
         <label class="field" style="grid-column:span 2"><span>${t('cfg_proxy')}</span><input class="inp" type="url" value="${esc(e.proxy)}" placeholder="https://…/?url=" data-f="cfg.engine.proxy" data-re="cfg" spellcheck="false"><small>${t('cfg_proxy_what')}</small><small>${t('cfg_proxy_hint')}</small></label>
         ${numF('poll', 'cfg_poll', 10, 'cfg_poll_hint')}${numF('feedIn', 'cfg_feed', 0.001)}${numF('selfPrice', 'cfg_selfp', 0.01)}${numF('co2', 'cfg_co2', 0.01)}</div>
-      <div style="margin-top:.8rem"><button class="btn" data-act="pollNow">${ic('refresh-cw')}${t('cfg_poll_now')}</button></div></div>
+      <div style="margin-top:.8rem;display:flex;gap:.5rem;flex-wrap:wrap;align-items:flex-end"><button class="btn pri" data-act="importOpen" data-v="">${ic('file-up')}${t('di_btn')}</button><button class="btn" data-act="pollNow">${ic('refresh-cw')}${t('cfg_poll_now')}</button>
+        <label class="field" style="margin-left:auto"><span>${t('di_gap')}</span><select class="inp" data-f="cfg.engine.fillGaps" data-re="cfgview">${opts([['', t('di_gap_zero')], ['1', t('di_gap_sim')]], e.fillGaps)}</select></label></div></div>
     <div class="card" style="margin-bottom:.85rem"><div class="head"><h3>${ic('key-round')}${t('cfg_creds')} <small>${accounts().length}</small></h3><div style="display:flex;gap:.4rem"><select class="inp" id="accBrand" style="width:auto" aria-label="${t('p_brand')}">${opts(Object.keys(BRANDS).map(b => [b, BRANDS[b].name]), 'fronius')}</select><button class="btn pri" data-act="accAdd">${ic('plus')}${t('acc_add')}</button></div></div>
       <div class="note">${ic('shield-alert')}<span>${t('cfg_sec')}</span></div><p class="hint" style="margin:0 0 .7rem">${t('acc_hint')}</p>${accounts().map(accountCard).join('')}</div>
     <div class="card" style="margin-bottom:.85rem"><div class="head"><h3>${ic('sun')}${t('cfg_fleet')} <small>${plants().length}</small></h3><button class="btn pri" data-act="plantEdit" data-v="">${ic('plus')}${t('cfg_add_plant')}</button></div>
@@ -1495,6 +1598,35 @@ function plantModal(p) {
   icons(); (isNew ? $('#pName') : $('#pModel')).focus();
 }
 
+function importModal() {
+  const im = state.imp; let body, ok = false;
+  if (!im.an) body = `<p class="hint" style="margin:0 0 .9rem">${t('di_intro')}</p><button class="btn pri" data-act="impPick">${ic('upload')}${t('di_pick')}</button>`;
+  else {
+    const r = buildImport(im); ok = !r.err;
+    body = `<p class="hint" style="margin:0 0 .8rem">${ic('file-spreadsheet')} <b>${esc(im.name)}</b></p><div class="formgrid" id="impForm">
+      <label class="field"><span>${t('di_plant')}</span><select class="inp" id="impPlant">${opts(plants().map(x => [x.id, `${x.id} · ${x.name}`]), im.pid)}</select></label>
+      <label class="field"><span>${t('di_col')}</span><select class="inp" id="impCol">${opts(im.an.cols.map(c => [c.idx, c.label]), im.col)}</select></label>
+      <label class="field"><span>${t('di_unit')}</span><select class="inp" id="impUnit">${opts(['W', 'kW', 'Wh', 'kWh', 'MWh'].map(u => [u, u]), im.unit)}</select></label>
+      <label style="display:flex;gap:.4rem;align-items:center;font-size:.82rem;grid-column:1/-1"><input type="checkbox" id="impCum"${im.cum ? ' checked' : ''}> ${t('di_cum')}</label></div>
+      <div class="aiout">${r.err ? `<span class="t-rd">${t(r.err)}</span>` : t('di_prev', { n: r.n, d: r.d, a: fmtD(dkStart(r.from)), b: fmtD(dkStart(r.to)), e: fmtE(r.total).join(' '), r: r.daily ? t('di_res_d') : t('di_res_m', { m: Math.round(im.an.delta / 6e4) }) })}</div>`;
+  }
+  $('#modalRoot').innerHTML = `<div class="overlay" data-act="overlay"><div class="modal" role="dialog" aria-modal="true"><h2>${ic('file-up')}${t('di_title')}</h2>${body}<input type="file" id="dataFile" accept=".csv,.txt,.xlsx,.xls" hidden>
+    <div class="foot">${im.an ? `<button class="btn" data-act="impPick" style="margin-right:auto">${ic('upload')}${t('di_other')}</button>` : ''}<button class="btn" data-act="closeModal">${t('cancel')}</button>${im.an ? `<button class="btn pri" data-act="impApply"${ok ? '' : ' disabled'}>${ic('check')}${t('di_apply')}</button>` : ''}</div></div></div>`;
+  icons();
+}
+/** Read a chosen CSV / Excel file into rows and open the mapping step. */
+async function importFile(file) {
+  try {
+    let rows;
+    if (/\.xlsx?$/i.test(file.name)) {
+      if (!window.XLSX) return toast(t('di_xlsx'), 'err');
+      const wb = XLSX.read(await file.arrayBuffer(), { type: 'array', cellDates: true }); rows = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], { header: 1, raw: true, defval: '' });
+    } else rows = parseCsv(await file.text());
+    const an = analyzeTable(rows); if (an.err) return toast(t(an.err), 'err');
+    const col = an.cols.find(c => c.idx === an.pick);
+    Object.assign(state.imp, { an, name: file.name, col: an.pick, unit: col.unit || (an.delta >= 20 * 36e5 ? 'kWh' : 'kW'), cum: false }); importModal();
+  } catch (e) { toast(t('ex_fail', { e: esc(e.message || e) }), 'err'); }
+}
 function lockModal() {
   $('#modalRoot').innerHTML = `<div class="overlay" data-act="overlay"><div class="modal" role="dialog" aria-modal="true" style="width:min(24rem,100%)"><h2>${ic('lock')}${t('lock_title')}</h2>
     <label class="field"><span>${t('lock_pwd')}</span><input class="inp" type="password" id="lockPwd" autocomplete="off"></label>
@@ -1550,7 +1682,7 @@ function download(name, blob) {
   const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); a.remove();
   setTimeout(() => URL.revokeObjectURL(a.href), 5000); toast(t('ex_done', { f: esc(name) }), 'ok');
 }
-const srcLabel = () => Live.liveCount() ? `${t('badge_live')} ${Live.liveCount()}/${plants().length}` : t('badge_sim');
+const srcLabel = () => Live.liveCount() ? `${t('badge_live')} ${Live.liveCount()}/${plants().length}` : plants().some(p => Meas.has(p)) ? `${t('badge_imp')} ${plants().filter(p => Meas.has(p)).length}/${plants().length}` : t('badge_sim');
 const Sheets = {
   kpi(list) {
     const a = Metrics.agg(list), rows = [[t('app_title')], [t('x_generated'), isoLocal(Date.now())], [t('x_operator'), `${me().name} (${t('role_' + me().role)})`], [t('x_source'), srcLabel()], [],
@@ -1666,7 +1798,7 @@ window.addEventListener('afterprint', () => { $('#reportStage').innerHTML = ''; 
 
 function exportConfig() {
   const incl = $('#inclCreds') && $('#inclCreds').checked;
-  const data = { app: 'solar-fleet-dashboard', version: 1, exported: new Date().toISOString(), engine: state.cfg.engine, plants: state.cfg.plants, users: state.users, photos: state.photos, ...(incl ? { accounts: state.cfg.accounts, ai: state.cfg.ai } : {}) };
+  const data = { app: 'solar-fleet-dashboard', version: 1, exported: new Date().toISOString(), engine: state.cfg.engine, plants: state.cfg.plants, users: state.users, photos: state.photos, meas: state.meas, ...(incl ? { accounts: state.cfg.accounts, ai: state.cfg.ai } : {}) };
   download(`solar_fleet_config_${stamp()}.json`, new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' }));
 }
 function sanitizePlant(p, i) {
@@ -1687,6 +1819,7 @@ function importConfig(text) {
       Store.set('users', state.users); Store.set('activeUser', state.activeUser);
     }
     if (d.photos && typeof d.photos === 'object') { state.photos = {}; for (const k in d.photos) if (/^data:image\//.test(d.photos[k]) && plantById(k)) state.photos[k] = d.photos[k]; Store.set('photos', state.photos); }
+    if (d.meas && typeof d.meas === 'object') { state.meas = {}; for (const k in d.meas) if (plantById(k) && d.meas[k] && typeof d.meas[k].d === 'object') state.meas[k] = { d: d.meas[k].d, s: typeof d.meas[k].s === 'object' && d.meas[k].s ? d.meas[k].s : {} }; Store.set('meas', state.meas); }
     state.credStatus = {}; saveCfg(); toast(t('cfg_imp_ok', { n: state.cfg.plants.length }), 'ok'); render();
   } catch (e) { toast(t('cfg_imp_bad'), 'err'); }
 }
@@ -1722,6 +1855,10 @@ const Actions = {
     const n = tf === 'day' ? state.anchor + s * DAY : tf === 'week' ? state.anchor + s * 7 * DAY : tf === 'month' ? new Date(d.getFullYear(), d.getMonth() + s, 1, 12).getTime() : new Date(d.getFullYear() + s, 0, 1, 12).getTime();
     state.anchor = Math.min(n, Date.now()); render();
   },
+  importOpen(el) { state.imp = { pid: el.dataset.v || state.selPlant || (plants()[0] || {}).id, an: null }; importModal(); },
+  impPick() { $('#dataFile').click(); },
+  impApply() { const im = state.imp, r = buildImport(im), p = plantById(im.pid); if (r.err || !p) return; Meas.merge(p.id, r); closeModal(); toast(t('di_done', { d: r.d, p: esc(p.name) }), 'ok'); state.selPlant = p.id; state.view = 'plant'; state.timeframe = r.daily ? 'month' : 'day'; state.anchor = Math.min(Date.now(), dkStart(r.to) + 12 * 36e5); render(); },
+  impClear(el) { const p = plantById(el.dataset.v); if (p && confirm(t('di_clear_q', { n: p.name }))) { Meas.clear(p.id); render(); } },
   photoUp() { $('#photoFile').click(); },
   photoRm() { delete state.photos[state.selPlant]; Store.set('photos', state.photos); render(); },
   ack(el, ev) { ev.stopPropagation(); Log.ack([el.dataset.v]); toast(t('ack_n', { n: 1 }), 'ok', 2000); render(); },
@@ -1737,7 +1874,7 @@ const Actions = {
   accAdd() { const b = $('#accBrand').value, a = newAccount(b, `${BRANDS[b].name} ${accounts().filter(x => x.brand === b).length + 1}`); accounts().push(a); state.credOpen[a.id] = true; saveCfg(); render(); },
   accDel(el) { const c = accounts().find(a => a.id === el.dataset.v); if (!c || !confirm(t('acc_del_q', { n: c.label }))) return; state.cfg.accounts = accounts().filter(a => a !== c); plants().forEach(p => { if (p.accountId === c.id) p.accountId = ''; }); delete Live.reported[c.id]; saveCfg(); render(); },
   plantEdit(el) { plantModal(el.dataset.v ? plantById(el.dataset.v) : null); },
-  plantDel(el) { const p = plantById(el.dataset.v); if (p && confirm(t('cfg_del_plant', { n: p.name }))) { state.cfg.plants = plants().filter(x => x !== p); delete state.photos[p.id]; Store.set('photos', state.photos); saveCfg(); render(); } },
+  plantDel(el) { const p = plantById(el.dataset.v); if (p && confirm(t('cfg_del_plant', { n: p.name }))) { state.cfg.plants = plants().filter(x => x !== p); delete state.photos[p.id]; Store.set('photos', state.photos); delete state.meas[p.id]; Store.set('meas', state.meas); saveCfg(); render(); } },
   plantSave(el) {
     const old = el.dataset.v ? plantById(el.dataset.v) : null, g = id => $('#' + id).value.trim();
     const d = sanitizePlant({ id: old ? old.id : g('pId'), name: g('pName'), customer: g('pCust'), location: g('pLoc'), lat: g('pLat'), kwp: g('pKwp'), brand: g('pBrand'), model: g('pModel'), battery: g('pBatt'), status: g('pStatus'), commissioned: g('pComm'), extId: g('pExt'), accountId: g('pAcc'), meter: g('pMeter'), mpptWp: g('pMppt') }, plants().length);
@@ -1752,7 +1889,7 @@ const Actions = {
   lockNow() { state.unlocked = false; state.view = 'fleet'; render(); },
   pwdSave() { const v = $('#newPwd').value; if (v.length < 4) return toast(t('lock_short'), 'err'); Store.set('cfgPwd', pwdHash(v)); $('#newPwd').value = ''; toast(t('lock_changed'), 'ok'); },
   cfgExport: exportConfig, cfgImport() { $('#impFile').click(); },
-  cfgReset() { if (!confirm(t('cfg_reset_q'))) return; state.cfg = { engine: defaultEngine(), ai: { key: '', model: 'openrouter/auto' }, accounts: defaultAccounts(), plants: defaultPlants() }; state.credStatus = {}; Live.data = {}; Store.del('liveCache'); state.sysEvents = []; Store.set('sysEvents', []); state.acked = {}; Store.set('acked', {}); state.photos = {}; Store.set('photos', {}); saveCfg(); render(); }
+  cfgReset() { if (!confirm(t('cfg_reset_q'))) return; state.cfg = { engine: defaultEngine(), ai: { key: '', model: 'openrouter/auto' }, accounts: defaultAccounts(), plants: defaultPlants() }; state.credStatus = {}; Live.data = {}; Store.del('liveCache'); state.sysEvents = []; Store.set('sysEvents', []); state.acked = {}; Store.set('acked', {}); state.photos = {}; Store.set('photos', {}); state.meas = {}; Store.set('meas', {}); saveCfg(); render(); }
 };
 document.addEventListener('click', ev => {
   const el = ev.target.closest('[data-act]');
@@ -1770,6 +1907,8 @@ document.addEventListener('input', ev => {
 document.addEventListener('change', ev => {
   const el = ev.target;
   if (el.id === 'impFile' && el.files[0]) { const r = new FileReader(); r.onload = () => importConfig(String(r.result)); r.readAsText(el.files[0]); el.value = ''; }
+  if (el.id === 'dataFile' && el.files[0]) importFile(el.files[0]);
+  if (el.closest && el.closest('#impForm') && state.imp) { const im = state.imp; if (el.id === 'impCol') { im.col = +el.value; im.unit = (im.an.cols.find(c => c.idx === im.col) || {}).unit || im.unit; } else { im.pid = $('#impPlant').value; im.unit = $('#impUnit').value; im.cum = $('#impCum').checked; } importModal(); }
   if (el.id === 'tfDate' && el.value) { const v = new Date(el.value + 'T12:00').getTime(); if (isFinite(v)) { state.anchor = Math.min(v, Date.now()); render(); } }
   if (el.id === 'photoFile' && el.files[0]) { // downscale to max. 900 px so the photo fits into localStorage
     const img = new Image(), url = URL.createObjectURL(el.files[0]), id = state.selPlant;
