@@ -1,0 +1,11 @@
+# Netlify (free plan): serves the dashboard and the relay function from this repository. See SETUP.md, option 4.
+[build]
+  publish = "."
+
+[functions]
+  directory = "netlify/functions"
+
+[[redirects]]
+  from = "/"
+  to = "/solar_fleet_dashboard.html"
+  status = 200
