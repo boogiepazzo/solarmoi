@@ -65,6 +65,9 @@ h1,h2,h3{margin:0;font-weight:650;letter-spacing:-.01em}
 .seg button.on{background:var(--em-bg);color:var(--em);box-shadow:0 0 0 1px var(--em) inset}
 .seg button:hover:not(.on){color:var(--text)}
 .iconbtn{width:2.25rem;height:2.25rem;display:grid;place-items:center;border-radius:.65rem;border:1px solid var(--border);background:var(--card2);color:var(--muted);transition:.2s}
+.iconbtn[disabled]{opacity:.35;pointer-events:none}
+.photo{width:100%;height:clamp(12rem,26vh,20rem);object-fit:cover;border-radius:.7rem;display:block}
+.photo.none{display:grid;place-items:center;background:var(--card2);color:var(--muted);border:1px dashed var(--border2);font-size:.85rem}
 .iconbtn:hover{color:var(--text);border-color:var(--border2);transform:translateY(-1px)}
 .badge{display:inline-flex;align-items:center;gap:.4rem;padding:.3rem .65rem;border-radius:2rem;font-size:.72rem;font-weight:700;letter-spacing:.04em;white-space:nowrap;border:1px solid transparent}
 .badge.live{background:var(--em-bg);color:var(--em);border-color:var(--em)}
@@ -376,8 +379,9 @@ const I18N = {
   plant_sub: ['Detailed telemetry and energy flow', 'Detaillierte Telemetrie und Energiefluss'], flow_title: ['Live energy flow', 'Energiefluss live'],
   fl_pv: ['PV array', 'PV-Generator'], fl_inv: ['Inverter', 'Wechselrichter'], fl_load: ['Load', 'Verbrauch'], fl_batt: ['Battery', 'Speicher'], fl_grid: ['Grid', 'Netz'],
   fl_export: ['Feed-in', 'Einspeisung'], fl_import: ['Import', 'Bezug'], fl_idle: ['Idle', 'Ruhend'], fl_charge: ['Charging', 'Lädt'], fl_discharge: ['Discharging', 'Entlädt'], fl_nobatt: ['No battery', 'Kein Speicher'],
-  tf_rt: ['Real-Time (5m)', 'Echtzeit (5 Min)'], tf_today: ['Today (Hourly)', 'Heute (stündlich)'], tf_7d: ['7D', '7T'], tf_30d: ['30D', '30T'], tf_12m: ['12M', '12M'], tf_hist: ['Historical', 'Historie'],
-  ch_rt: ['Power — last 3 hours', 'Leistung – letzte 3 Stunden'], ch_today: ['Energy per hour — today', 'Energie je Stunde – heute'], ch_days: ['Daily energy — last {n} days', 'Tagesenergie – letzte {n} Tage'], ch_12m: ['Monthly energy — last 12 months', 'Monatsenergie – letzte 12 Monate'],
+  tf_rt: ['Real-Time (5m)', 'Echtzeit (5 Min)'], tf_day: ['Day', 'Tag'], tf_week: ['Week', 'Woche'], tf_month: ['Month', 'Monat'], tf_year: ['Year', 'Jahr'], tf_total: ['Total', 'Gesamt'],
+  nav_prev: ['Previous period', 'Vorheriger Zeitraum'], nav_next: ['Next period', 'Nächster Zeitraum'], tf_date: ['Date', 'Datum'],
+  ch_rt: ['Power — last 3 hours', 'Leistung – letzte 3 Stunden'], ch_day: ['Power — {d}', 'Leistung – {d}'], ch_period: ['Energy — {d}', 'Energie – {d}'],
   d_pv: ['PV power', 'PV-Leistung'], d_load: ['Load', 'Verbrauch'], d_grid: ['Grid (+ feed-in / − import)', 'Netz (+ Einspeisung / − Bezug)'], d_batt: ['Battery (+ charge)', 'Speicher (+ Laden)'],
   d_yield: ['Yield', 'Ertrag'], d_cons: ['Consumption', 'Verbrauch'],
   el_title: ['Electrical parameters', 'Elektrische Messwerte'], el_dc_v: ['MPPT {n} voltage', 'MPPT {n} Spannung'], el_dc_i: ['MPPT {n} current', 'MPPT {n} Strom'],
@@ -465,6 +469,10 @@ const I18N = {
   lock_card: ['Access protection', 'Zugriffsschutz'], lock_new: ['New configuration password', 'Neues Konfigurationspasswort'], lock_set: ['Change password', 'Passwort ändern'], lock_changed: ['Password changed.', 'Passwort geändert.'],
   lock_short: ['Use at least 4 characters.', 'Mindestens 4 Zeichen verwenden.'], lock_now: ['Lock configuration', 'Konfiguration sperren'],
   lock_hint: ['This password keeps casual users out of the configuration tab. It is checked in the browser only and is not a substitute for SharePoint permissions.', 'Dieses Passwort hält Gelegenheitsnutzer von der Konfiguration fern. Es wird nur im Browser geprüft und ersetzt keine SharePoint-Berechtigungen.'],
+  imp_title: ['Environmental impact', 'Umweltbilanz'], imp_trees: ['Trees planted (equivalent)', 'Gepflanzte Bäume (Äquivalent)'], imp_oil: ['Oil saved', 'Eingespartes Öl'], imp_oil_u: ['kg oil eq.', 'kg Öläquiv.'],
+  imp_hint: ['Based on lifetime yield. 1 tree ≈ 20 kg CO₂ per year; 1 kWh ≈ 0.086 kg oil equivalent; CO₂ factor as configured.', 'Basis: Gesamtertrag. 1 Baum ≈ 20 kg CO₂ pro Jahr; 1 kWh ≈ 0,086 kg Öläquivalent; CO₂-Faktor laut Konfiguration.'],
+  photo_title: ['Plant photo', 'Anlagenfoto'], photo_up: ['Upload photo', 'Foto hochladen'], photo_rm: ['Remove photo', 'Foto entfernen'], photo_none: ['No photo uploaded yet', 'Noch kein Foto hochgeladen'],
+  photo_big: ['The photo could not be stored (browser storage full).', 'Das Foto konnte nicht gespeichert werden (Browser-Speicher voll).'],
   ch_status: ['Plant status', 'Anlagenstatus'],
   months: ['Jan,Feb,Mar,Apr,May,Jun,Jul,Aug,Sep,Oct,Nov,Dec', 'Jan,Feb,Mär,Apr,Mai,Jun,Jul,Aug,Sep,Okt,Nov,Dez']
 };
@@ -539,7 +547,7 @@ const state = {
   activeUser: Store.get('activeUser', 'u1'),
   acked: Store.get('acked', {}),
   sysEvents: Store.get('sysEvents', []),
-  selCustomer: '', selPlant: '', timeframe: 'rt', stackMode: 'brand',
+  selCustomer: '', selPlant: '', timeframe: 'rt', anchor: Date.now(), stackMode: 'brand', photos: Store.get('photos', {}),
   filters: { q: '', customer: '', brand: '', status: '' },
   logF: { q: '', sev: '', customer: '', brand: '', ack: '' },
   credStatus: {}, menuOpen: false, unlocked: false
@@ -1123,7 +1131,26 @@ function cfgDaily(list, n, light, o = {}) {
     options: baseOpts(light, { stacked: true, y: t('ax_energy'), unit: 'kWh', xTicks: 16, legend: list.length <= 8, ...o }) };
 }
 /** Deep-dive chart for one installation and timeframe. */
-function cfgPlant(p, tf, light, o = {}) {
+/** Buckets of a navigable period (week / month / year / total) around `anchor`; a..z are inclusive local day numbers. */
+function periodBuckets(p, tf, anchor) {
+  const d = new Date(anchor), y = d.getFullYear(), m = d.getMonth(), mn = t('months').split(','), dkd = (Y, M, D) => dkOf(new Date(Y, M, D, 12).getTime());
+  if (tf === 'week') { const a = dkOf(anchor) - (d.getDay() + 6) % 7; return { title: `${fmtD(dkStart(a))} – ${fmtD(dkStart(a + 6))}`, b: Array.from({ length: 7 }, (_, i) => ({ l: new Date(dkStart(a + i)).toLocaleDateString(loc(), { weekday: 'short', day: '2-digit', month: '2-digit' }), a: a + i, z: a + i })) }; }
+  if (tf === 'month') return { title: `${mn[m]} ${y}`, b: Array.from({ length: new Date(y, m + 1, 0).getDate() }, (_, i) => ({ l: String(i + 1), a: dkd(y, m, i + 1), z: dkd(y, m, i + 1) })) };
+  if (tf === 'year') return { title: String(y), b: mn.map((l, i) => ({ l, a: dkd(y, i, 1), z: dkd(y, i + 1, 0) })) };
+  const yNow = new Date().getFullYear(), y0 = clamp(new Date(p.commissioned || Date.now()).getFullYear() || yNow, yNow - 30, yNow);
+  return { title: y0 === yNow ? String(yNow) : `${y0} – ${yNow}`, b: Array.from({ length: yNow - y0 + 1 }, (_, i) => ({ l: String(y0 + i), a: dkd(y0 + i, 0, 1), z: dkd(y0 + i, 11, 31) })) };
+}
+function bucketSum(p, b, now) {
+  const dk = dkOf(now); if (b.a > dk) return null; const r = { e: 0, exp: 0, imp: 0, load: 0 };
+  for (let d = b.a; d <= Math.min(b.z, dk); d++) { const x = d === dk ? Metrics.plant(p, now).today : Sim.total(p, d); for (const q in r) r[q] += x[q]; }
+  return r;
+}
+/** Energy sums of the period currently selected in the deep-dive view. */
+function periodSum(p, tf, anchor, now = Date.now()) {
+  const list = tf === 'day' ? [bucketSum(p, { a: dkOf(anchor), z: dkOf(anchor) }, now)] : periodBuckets(p, tf, anchor).b.map(b => bucketSum(p, b, now));
+  return list.reduce((s, r) => { if (r) for (const q in s) s[q] += r[q]; return s; }, { e: 0, exp: 0, imp: 0, load: 0 });
+}
+function cfgPlant(p, tf, light, o = {}, anchor = state.anchor) {
   const now = Date.now(), dk = dkOf(now), t0 = dkStart(dk), C = { pv: '#f59e0b', load: '#06b6d4', grid: '#8b5cf6', batt: '#10b981' };
   const line = (label, data, color, extra = {}) => ({ type: 'line', label, data, borderColor: color, backgroundColor: rgba(color, 0.15), borderWidth: 2, pointRadius: 0, pointHoverRadius: 4, tension: 0.35, ...extra });
   if (tf === 'rt') {
@@ -1132,25 +1159,15 @@ function cfgPlant(p, tf, light, o = {}) {
     if (p.battery) ds.push(line(t('d_batt'), r('batt'), C.batt));
     return { type: 'line', data: { labels: ts.map(hhmm), datasets: ds }, options: baseOpts(light, { x: t('ax_time'), y: t('ax_power'), unit: 'kW', dec: 2, xTicks: 10, ...o }) };
   }
-  let labels, rows; // rows: {e, exp, imp, load} per bucket (null = future)
-  if (tf === 'today') {
-    const d = Sim.day(p, dk), pos = (now - t0) / SLOT;
-    labels = Array.from({ length: 24 }, (_, h) => String(h).padStart(2, '0') + ':00');
-    rows = labels.map((_, h) => { if (h * 4 >= pos) return null; const r = { e: 0, exp: 0, imp: 0, load: 0 }; for (let i = h * 4; i < h * 4 + 4 && i < pos; i++) { const w = Math.min(1, pos - i) * 0.25; r.e += d.pv[i] * w; r.load += d.load[i] * w; if (d.grid[i] > 0) r.exp += d.grid[i] * w; else r.imp -= d.grid[i] * w; } return r; });
-  } else if (tf === '12m') {
-    const mn = t('months').split(','), cur = new Date(now); labels = []; rows = [];
-    for (let k = 11; k >= 0; k--) {
-      const a = new Date(cur.getFullYear(), cur.getMonth() - k, 1), b = Math.min(dk, dkOf(new Date(a.getFullYear(), a.getMonth() + 1, 0, 12).getTime())), r = { e: 0, exp: 0, imp: 0, load: 0 };
-      for (let d = dkOf(a.getTime() + 12 * 36e5); d <= b; d++) { const x = d === dk ? Metrics.plant(p, now).today : Sim.total(p, d); for (const q in r) r[q] += x[q]; }
-      labels.push(`${mn[a.getMonth()]} ${String(a.getFullYear()).slice(2)}`); rows.push(r);
-    }
-  } else {
-    const n = tf === '7d' ? 7 : 30, days = Array.from({ length: n }, (_, i) => dk - (n - 1 - i));
-    labels = days.map(d => new Date(dkStart(d)).toLocaleDateString(loc(), { day: '2-digit', month: '2-digit' }));
-    rows = days.map(d => d === dk ? Metrics.plant(p, now).today : Sim.total(p, d));
+  if (tf === 'day') { // 15-minute power curve of the selected day (future slots stay empty)
+    const ad = dkOf(anchor), d = Sim.day(p, ad), a0 = dkStart(ad), cur = ad < dk ? 95 : ad > dk ? -1 : Math.min(95, Math.floor((now - t0) / SLOT));
+    const r = k => Array.from(d[k], (x, i) => i <= cur ? +x.toFixed(2) : null), ds = [line(t('d_pv'), r('pv'), C.pv, { fill: true })];
+    if (p.meter !== false) ds.push(line(t('d_load'), r('load'), C.load));
+    ds.push(line(t('d_grid'), r('grid'), C.grid, { borderDash: [5, 4] })); if (p.battery) ds.push(line(t('d_batt'), r('batt'), C.batt));
+    return { type: 'line', data: { labels: Array.from({ length: 96 }, (_, i) => hhmm(a0 + i * SLOT)), datasets: ds }, options: baseOpts(light, { x: t('ax_time'), y: t('ax_power'), unit: 'kW', dec: 2, xTicks: 13, ...o }) };
   }
-  const v = f => rows.map(r => r ? +f(r).toFixed(2) : null);
-  return { type: 'bar', data: { labels, datasets: [
+  const per = periodBuckets(p, tf, anchor), rows = per.b.map(b => bucketSum(p, b, now)), v = f => rows.map(r => r ? +f(r).toFixed(2) : null);
+  return { type: 'bar', data: { labels: per.b.map(b => b.l), datasets: [
     { label: t('k_self'), data: v(r => Math.max(0, r.e - r.exp)), backgroundColor: '#10b981', stack: 'y', borderRadius: 2, order: 2 },
     { label: t('k_feedin'), data: v(r => r.exp), backgroundColor: '#06b6d4', stack: 'y', borderRadius: 2, order: 2 },
     line(t('d_cons'), v(r => r.load), '#f59e0b', { order: 1, stack: 'c' }), line(t('k_import'), v(r => r.imp), '#8b5cf6', { order: 1, stack: 'i', borderDash: [5, 4] })] },
@@ -1161,7 +1178,13 @@ function cfgStatus(list, o = {}) {
   return { type: 'doughnut', data: { labels: STATUSES.map(s => t('st_' + s)), datasets: [{ data: STATUSES.map(s => list.filter(p => p.status === s).length), backgroundColor: ['#10b981', '#f59e0b', '#f43f5e'], borderWidth: 0, hoverOffset: 4 }] },
     options: { locale: loc(), responsive: true, maintainAspectRatio: false, cutout: '72%', animation: o.anim === false ? false : { duration: 450 }, plugins: { legend: { display: false } } } };
 }
-const plantChartTitle = tf => tf === 'rt' ? t('ch_rt') : tf === 'today' ? t('ch_today') : tf === '12m' ? t('ch_12m') : t('ch_days', { n: tf === '7d' ? 7 : 30 });
+const plantChartTitle = (tf, p, anchor = state.anchor) => tf === 'rt' ? t('ch_rt') : tf === 'day' ? t('ch_day', { d: fmtD(anchor) }) : t('ch_period', { d: periodBuckets(p, tf, anchor).title });
+/** Whether the period after the anchored one has already started (enables the "next" arrow). */
+function canNext(tf, anchor) {
+  const a = new Date(anchor), n = new Date(), dk = dkOf(n.getTime());
+  return tf === 'day' ? dkOf(anchor) < dk : tf === 'week' ? dkOf(anchor) - (a.getDay() + 6) % 7 + 7 <= dk : tf === 'month' ? a.getFullYear() * 12 + a.getMonth() < n.getFullYear() * 12 + n.getMonth() : tf === 'year' ? a.getFullYear() < n.getFullYear() : false;
+}
+const impactHtml = kwh => { const co2 = kwh * state.cfg.engine.co2; return `<div class="grid params">${paramHtml([[t('k_co2'), co2 >= 1000 ? fmt(co2 / 1000, 1) : fmt(co2, 1), co2 >= 1000 ? 't' : 'kg'], [t('imp_trees'), fmt(co2 / 20, co2 < 2000 ? 1 : 0), ''], [t('imp_oil'), fmt(kwh * 0.086, 0), t('imp_oil_u')]])}</div><p class="hint">${t('imp_hint')}</p>`; };
 
 /* =====================================================================================
    11. HEADER
@@ -1268,6 +1291,7 @@ function viewCustomer() {
       <div class="card"><div class="head"><h3>${ic('bar-chart-3')}${t('ch_cust_30')}</h3></div><div class="chartbox"><canvas id="chDaily"></canvas></div></div></div>
     <div class="card" style="margin-bottom:.85rem"><div class="head"><h3>${ic('sun')}${t('cust_plants')}</h3></div><div class="tblwrap"><table class="tbl"><thead><tr><th>${t('p_id')}</th><th>${t('p_name')}</th><th>${t('p_location')}</th><th>${t('p_brand')}</th><th class="r">kWp</th><th class="r">${t('c_power')}</th><th class="r">${t('k_today')}</th><th class="r">${t('c_spec')}</th><th class="r">${t('k_pr')}</th><th>${t('p_status')}</th></tr></thead>
       <tbody>${list.map(p => { const m = Metrics.plant(p); return `<tr class="click" data-act="openPlant" data-v="${esc(p.id)}"><td><code>${esc(p.id)}</code></td><td><b>${esc(p.name)}</b><br><small class="t-mu">${esc(p.model)}</small></td><td>${esc(p.location)}</td><td>${brandChip(p.brand)}</td><td class="r num">${fmt(p.kwp, 1)}</td><td class="r num">${fmtP(m.snap.pv).join(' ')}</td><td class="r num">${fmtE(m.today.e).join(' ')}</td><td class="r num">${fmt(m.spec, 2)}</td><td class="r num">${m.pr == null ? '–' : fmt(m.pr * 100, 1) + ' %'}</td><td>${statusChip(p.status)}</td></tr>`; }).join('')}</tbody></table></div></div>
+    <div class="card" style="margin-bottom:.85rem"><div class="head"><h3>${ic('leaf')}${t('imp_title')} <small>${t('s_lifetime')}</small></h3></div>${impactHtml(Metrics.agg(list).eLife)}</div>
     ${recentLog(list.map(p => p.id))}`;
 }
 
@@ -1321,9 +1345,15 @@ function viewPlant() {
       <span class="chip b-mu">${t('pi_batt')}: ${p.battery ? fmt(p.battery, 1) + ' kWh' : t('none')}</span><span class="chip b-mu">${t('pi_comm')}: ${p.commissioned ? fmtD(new Date(p.commissioned).getTime()) : '–'}</span><span class="chip b-mu"><code style="background:none">${esc(p.id)}</code></span></div>
     ${kpiHtml(kpiPlant(m))}
     <div class="grid two"><div class="card"><div class="head"><h3>${ic('workflow')}${t('flow_title')}</h3></div>${flowSvg(p)}</div>
-      <div class="card"><div class="head"><h3>${ic('activity')}${plantChartTitle(tf)}</h3><div class="seg">${[['rt', 'tf_rt'], ['today', 'tf_today']].map(([v, k]) => `<button class="${tf === v ? 'on' : ''}" data-act="tf" data-v="${v}">${t(k)}</button>`).join('')}
-        <span style="align-self:center;padding:0 .4rem;font-size:.72rem;color:var(--muted);font-weight:600">${t('tf_hist')}</span>${[['7d', 'tf_7d'], ['30d', 'tf_30d'], ['12m', 'tf_12m']].map(([v, k]) => `<button class="${tf === v ? 'on' : ''}" data-act="tf" data-v="${v}">${t(k)}</button>`).join('')}</div></div>
+      <div class="card"><div class="head"><h3>${ic('activity')}${plantChartTitle(tf, p)}</h3><div class="seg">${['rt', 'day', 'week', 'month', 'year', 'total'].map(v => `<button class="${tf === v ? 'on' : ''}" data-act="tf" data-v="${v}">${t('tf_' + v)}</button>`).join('')}</div></div>
+        ${tf === 'rt' ? '' : `<div class="filters" style="margin-bottom:.5rem">${tf === 'total' ? '' : `<button class="iconbtn" data-act="tfNav" data-v="-1" title="${t('nav_prev')}" aria-label="${t('nav_prev')}">${ic('chevron-left')}</button>
+          <input class="inp" type="date" id="tfDate" style="width:auto;min-width:0" aria-label="${t('tf_date')}" value="${isoLocal(state.anchor).slice(0, 10)}" max="${isoLocal(Date.now()).slice(0, 10)}">
+          <button class="iconbtn" data-act="tfNav" data-v="1" title="${t('nav_next')}" aria-label="${t('nav_next')}"${canNext(tf, state.anchor) ? '' : ' disabled'}>${ic('chevron-right')}</button>`}
+          ${(x => `<span class="chip b-am">${t('d_yield')}: ${fmtE(x.e).join(' ')}</span><span class="chip b-cy">${t('k_feedin')}: ${fmtE(x.exp).join(' ')}</span>${p.meter === false ? '' : `<span class="chip b-mu">${t('d_cons')}: ${fmtE(x.load).join(' ')}</span>`}`)(periodSum(p, tf, state.anchor))}</div>`}
         <div class="chartbox tall"><canvas id="chPlant"></canvas></div></div></div>
+    <div class="grid two"><div class="card"><div class="head"><h3>${ic('image')}${t('photo_title')}</h3>${canEdit() ? `<div style="display:flex;gap:.4rem"><button class="btn sm" data-act="photoUp">${ic('upload')}${t('photo_up')}</button>${state.photos[p.id] ? `<button class="btn sm" data-act="photoRm">${ic('x')}${t('photo_rm')}</button>` : ''}<input type="file" id="photoFile" accept="image/*" hidden></div>` : ''}</div>
+        ${/^data:image\//.test(state.photos[p.id] || '') ? `<img class="photo" src="${esc(state.photos[p.id])}" alt="${esc(p.name)}">` : `<div class="photo none">${t('photo_none')}</div>`}</div>
+      <div class="card"><div class="head"><h3>${ic('leaf')}${t('imp_title')} <small>${t('s_lifetime')}</small></h3></div>${impactHtml(m.life)}</div></div>
     <div class="card" style="margin-bottom:.85rem"><div class="head"><h3>${ic('circuit-board')}${t('el_title')}</h3></div><div class="grid params" id="params"></div></div>
     ${recentLog([p.id])}`;
 }
@@ -1588,7 +1618,7 @@ function buildReport() {
   if (v === 'plant' && plantById(state.selPlant)) {
     const p = plantById(state.selPlant), m = Metrics.plant(p, now), tf = state.timeframe; list = [p];
     title = p.name; subtitle = `${t('rp_plant')} · ${p.customer} · ${p.location}`; kpis = kpiPlant(m); file = `report_${slug(p.id)}_${slug(p.name)}`;
-    charts = [[plantChartTitle(tf), cfgPlant(p, tf, true, R)]]; if (tf !== '30d') charts.push([t('ch_days', { n: 30 }), cfgPlant(p, '30d', true, R)]);
+    charts = [[plantChartTitle(tf, p), cfgPlant(p, tf, true, R)]]; if (tf !== 'month') charts.push([plantChartTitle('month', p, now), cfgPlant(p, 'month', true, R, now)]);
     extra = `<div class="rpt-block"><h2>${t('grid_title')}</h2><table><tr><th>${t('p_id')}</th><th>${t('p_brand')}</th><th>${t('p_model')}</th><th>${t('p_kwp')}</th><th>${t('p_batt')}</th><th>${t('p_comm')}</th><th>${t('p_status')}</th></tr>
       <tr><td>${esc(p.id)}</td><td>${BRANDS[p.brand].name}</td><td>${esc(p.model)}</td><td>${fmt(p.kwp, 1)}</td><td>${p.battery ? fmt(p.battery, 1) : '–'}</td><td>${p.commissioned ? fmtD(new Date(p.commissioned).getTime()) : '–'}</td><td>${t('st_' + p.status)}</td></tr></table></div>
       <div class="rpt-block"><h2>${t('el_title')}</h2><table><tr><th>${t('x_metric')}</th><th>${t('x_value')}</th><th>${t('x_metric')}</th><th>${t('x_value')}</th></tr>${(l => l.reduce((s, x, i) => i % 2 ? s : s + `<tr><td>${x[0]}</td><td>${x[1]} ${x[2]}</td><td>${l[i + 1] ? l[i + 1][0] : ''}</td><td>${l[i + 1] ? l[i + 1][1] + ' ' + l[i + 1][2] : ''}</td></tr>`, ''))(paramList(p, m.snap, Metrics.elec(p, m.snap, now)))}</table></div>`;
@@ -1626,7 +1656,7 @@ window.addEventListener('afterprint', () => { $('#reportStage').innerHTML = ''; 
 
 function exportConfig() {
   const incl = $('#inclCreds') && $('#inclCreds').checked;
-  const data = { app: 'solar-fleet-dashboard', version: 1, exported: new Date().toISOString(), engine: state.cfg.engine, plants: state.cfg.plants, users: state.users, ...(incl ? { accounts: state.cfg.accounts, ai: state.cfg.ai } : {}) };
+  const data = { app: 'solar-fleet-dashboard', version: 1, exported: new Date().toISOString(), engine: state.cfg.engine, plants: state.cfg.plants, users: state.users, photos: state.photos, ...(incl ? { accounts: state.cfg.accounts, ai: state.cfg.ai } : {}) };
   download(`solar_fleet_config_${stamp()}.json`, new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' }));
 }
 function sanitizePlant(p, i) {
@@ -1646,6 +1676,7 @@ function importConfig(text) {
       if (!state.users.some(u => u.id === state.activeUser)) state.activeUser = state.users[0].id;
       Store.set('users', state.users); Store.set('activeUser', state.activeUser);
     }
+    if (d.photos && typeof d.photos === 'object') { state.photos = {}; for (const k in d.photos) if (/^data:image\//.test(d.photos[k]) && plantById(k)) state.photos[k] = d.photos[k]; Store.set('photos', state.photos); }
     state.credStatus = {}; saveCfg(); toast(t('cfg_imp_ok', { n: state.cfg.plants.length }), 'ok'); render();
   } catch (e) { toast(t('cfg_imp_bad'), 'err'); }
 }
@@ -1675,7 +1706,14 @@ const Actions = {
   openPlant(el) { state.selPlant = el.dataset.v; state.view = 'plant'; render(); window.scrollTo({ top: 0 }); },
   stack(el) { state.stackMode = el.dataset.v; render(); },
   fStatus(el) { state.filters.status = state.filters.status === el.dataset.v ? '' : el.dataset.v; render(); const g = $('#plantGrid'); if (g) g.scrollIntoView({ behavior: 'smooth', block: 'center' }); },
-  tf(el) { state.timeframe = el.dataset.v; render(); },
+  tf(el) { state.timeframe = el.dataset.v; state.anchor = Math.min(state.anchor, Date.now()); render(); },
+  tfNav(el) {
+    const s = +el.dataset.v, d = new Date(state.anchor), tf = state.timeframe;
+    const n = tf === 'day' ? state.anchor + s * DAY : tf === 'week' ? state.anchor + s * 7 * DAY : tf === 'month' ? new Date(d.getFullYear(), d.getMonth() + s, 1, 12).getTime() : new Date(d.getFullYear() + s, 0, 1, 12).getTime();
+    state.anchor = Math.min(n, Date.now()); render();
+  },
+  photoUp() { $('#photoFile').click(); },
+  photoRm() { delete state.photos[state.selPlant]; Store.set('photos', state.photos); render(); },
   ack(el, ev) { ev.stopPropagation(); Log.ack([el.dataset.v]); toast(t('ack_n', { n: 1 }), 'ok', 2000); render(); },
   ackAll() { const ids = Log.filtered().filter(e => !e.ack && e.sev !== 'info').map(e => e.id); if (ids.length) Log.ack(ids); toast(t('ack_n', { n: ids.length }), 'ok', 2500); render(); },
   xlsx(el) { exportXlsx(el.dataset.v); }, csv(el) { exportCsv(el.dataset.v); }, pdf(el) { exportPdf(el); },
@@ -1689,7 +1727,7 @@ const Actions = {
   accAdd() { const b = $('#accBrand').value, a = newAccount(b, `${BRANDS[b].name} ${accounts().filter(x => x.brand === b).length + 1}`); accounts().push(a); state.credOpen[a.id] = true; saveCfg(); render(); },
   accDel(el) { const c = accounts().find(a => a.id === el.dataset.v); if (!c || !confirm(t('acc_del_q', { n: c.label }))) return; state.cfg.accounts = accounts().filter(a => a !== c); plants().forEach(p => { if (p.accountId === c.id) p.accountId = ''; }); delete Live.reported[c.id]; saveCfg(); render(); },
   plantEdit(el) { plantModal(el.dataset.v ? plantById(el.dataset.v) : null); },
-  plantDel(el) { const p = plantById(el.dataset.v); if (p && confirm(t('cfg_del_plant', { n: p.name }))) { state.cfg.plants = plants().filter(x => x !== p); saveCfg(); render(); } },
+  plantDel(el) { const p = plantById(el.dataset.v); if (p && confirm(t('cfg_del_plant', { n: p.name }))) { state.cfg.plants = plants().filter(x => x !== p); delete state.photos[p.id]; Store.set('photos', state.photos); saveCfg(); render(); } },
   plantSave(el) {
     const old = el.dataset.v ? plantById(el.dataset.v) : null, g = id => $('#' + id).value.trim();
     const d = sanitizePlant({ id: old ? old.id : g('pId'), name: g('pName'), customer: g('pCust'), location: g('pLoc'), lat: g('pLat'), kwp: g('pKwp'), brand: g('pBrand'), model: g('pModel'), battery: g('pBatt'), status: g('pStatus'), commissioned: g('pComm'), extId: g('pExt'), accountId: g('pAcc'), meter: g('pMeter'), mpptWp: g('pMppt') }, plants().length);
@@ -1704,7 +1742,7 @@ const Actions = {
   lockNow() { state.unlocked = false; state.view = 'fleet'; render(); },
   pwdSave() { const v = $('#newPwd').value; if (v.length < 4) return toast(t('lock_short'), 'err'); Store.set('cfgPwd', pwdHash(v)); $('#newPwd').value = ''; toast(t('lock_changed'), 'ok'); },
   cfgExport: exportConfig, cfgImport() { $('#impFile').click(); },
-  cfgReset() { if (!confirm(t('cfg_reset_q'))) return; state.cfg = { engine: defaultEngine(), ai: { key: '', model: 'openrouter/auto' }, accounts: defaultAccounts(), plants: defaultPlants() }; state.credStatus = {}; Live.data = {}; Store.del('liveCache'); state.sysEvents = []; Store.set('sysEvents', []); state.acked = {}; Store.set('acked', {}); saveCfg(); render(); }
+  cfgReset() { if (!confirm(t('cfg_reset_q'))) return; state.cfg = { engine: defaultEngine(), ai: { key: '', model: 'openrouter/auto' }, accounts: defaultAccounts(), plants: defaultPlants() }; state.credStatus = {}; Live.data = {}; Store.del('liveCache'); state.sysEvents = []; Store.set('sysEvents', []); state.acked = {}; Store.set('acked', {}); state.photos = {}; Store.set('photos', {}); saveCfg(); render(); }
 };
 document.addEventListener('click', ev => {
   const el = ev.target.closest('[data-act]');
@@ -1722,6 +1760,15 @@ document.addEventListener('input', ev => {
 document.addEventListener('change', ev => {
   const el = ev.target;
   if (el.id === 'impFile' && el.files[0]) { const r = new FileReader(); r.onload = () => importConfig(String(r.result)); r.readAsText(el.files[0]); el.value = ''; }
+  if (el.id === 'tfDate' && el.value) { const v = new Date(el.value + 'T12:00').getTime(); if (isFinite(v)) { state.anchor = Math.min(v, Date.now()); render(); } }
+  if (el.id === 'photoFile' && el.files[0]) { // downscale to max. 900 px so the photo fits into localStorage
+    const img = new Image(), url = URL.createObjectURL(el.files[0]), id = state.selPlant;
+    img.onload = () => { const k = Math.min(1, 900 / Math.max(img.width, img.height)), c = document.createElement('canvas'); c.width = Math.round(img.width * k); c.height = Math.round(img.height * k); c.getContext('2d').drawImage(img, 0, 0, c.width, c.height); URL.revokeObjectURL(url);
+      const prev = state.photos[id]; state.photos[id] = c.toDataURL('image/jpeg', 0.8);
+      if (!Store.set('photos', state.photos) && Store.persistent) { if (prev) state.photos[id] = prev; else delete state.photos[id]; Store.set('photos', state.photos); toast(t('photo_big'), 'err'); }
+      render(); };
+    img.onerror = () => { URL.revokeObjectURL(url); toast(t('err_img'), 'err'); }; img.src = url;
+  }
   if (el.id === 'avFile' && el.files[0]) { // downscale to a 128 px square JPEG so it fits comfortably into localStorage
     const img = new Image(), url = URL.createObjectURL(el.files[0]);
     img.onload = () => { const c = document.createElement('canvas'), s = Math.min(img.width, img.height); c.width = c.height = 128; c.getContext('2d').drawImage(img, (img.width - s) / 2, (img.height - s) / 2, s, s, 0, 0, 128, 128); URL.revokeObjectURL(url); state.draftUser.img = c.toDataURL('image/jpeg', 0.85); state.redrawUser(); };
