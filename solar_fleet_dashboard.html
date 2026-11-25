@@ -213,6 +213,7 @@ details.cred summary{list-style:none;cursor:pointer;display:flex;align-items:cen
 details.cred summary::-webkit-details-marker{display:none}
 details.cred[open] summary{border-bottom:1px solid var(--border)}
 details.cred .body{padding:.9rem}
+details.cred details.adv summary{display:block;padding:.2rem 0;border-bottom:0;font-size:.8rem;color:var(--muted);font-weight:600}
 details.cred .st{margin-left:auto;font-size:.74rem;font-weight:600}
 .note{display:flex;gap:.6rem;padding:.65rem .8rem;border-radius:.7rem;font-size:.8rem;background:var(--am-bg);color:var(--am);margin-bottom:.8rem}
 .note.info{background:var(--cy-bg);color:var(--cy)}
@@ -427,7 +428,6 @@ const I18N = {
   cfg_creds: ['Manufacturer API credentials', 'Hersteller-API-Zugangsdaten'],
   cfg_sec: ['Credentials are stored unencrypted in this browser\'s localStorage. Use dedicated read-only API keys and do not use this on shared computers.', 'Zugangsdaten werden unverschlüsselt im localStorage dieses Browsers gespeichert. Verwenden Sie eigene Nur-Lese-API-Schlüssel und nutzen Sie dies nicht auf gemeinsam genutzten Rechnern.'],
   cfg_nostore: ['Browser storage is blocked in this context (e.g. sandboxed iframe). Settings are kept only until the page is closed — use JSON export to keep them.', 'Der Browser-Speicher ist in diesem Kontext blockiert (z. B. Sandbox-iframe). Einstellungen bleiben nur bis zum Schließen der Seite erhalten – JSON-Export zum Sichern verwenden.'],
-  cfg_userpass_hint: ['Portal login is stored for reference; API calls authenticate with the key fields.', 'Portal-Login wird nur als Referenz gespeichert; API-Aufrufe authentifizieren sich über die Schlüsselfelder.'],
   f_user: ['Username', 'Benutzername'], f_pass: ['Password', 'Passwort'], f_base: ['API base URL', 'API-Basis-URL'],
   f_fox_key: ['OpenAPI key (token header)', 'OpenAPI-Schlüssel (token-Header)'], f_fox_sn: ['Device serial numbers (one per line)', 'Geräte-Seriennummern (eine pro Zeile)'],
   f_fro_id: ['AccessKeyId', 'AccessKeyId'], f_fro_val: ['AccessKeyValue', 'AccessKeyValue'], f_fro_ids: ['PV system UUIDs (one per line)', 'PV-System-UUIDs (eine pro Zeile)'],
@@ -473,6 +473,9 @@ const I18N = {
   imp_hint: ['Based on lifetime yield. 1 tree ≈ 20 kg CO₂ per year; 1 kWh ≈ 0.086 kg oil equivalent; CO₂ factor as configured.', 'Basis: Gesamtertrag. 1 Baum ≈ 20 kg CO₂ pro Jahr; 1 kWh ≈ 0,086 kg Öläquivalent; CO₂-Faktor laut Konfiguration.'],
   photo_title: ['Plant photo', 'Anlagenfoto'], photo_up: ['Upload photo', 'Foto hochladen'], photo_rm: ['Remove photo', 'Foto entfernen'], photo_none: ['No photo uploaded yet', 'Noch kein Foto hochgeladen'],
   photo_big: ['The photo could not be stored (browser storage full).', 'Das Foto konnte nicht gespeichert werden (Browser-Speicher voll).'],
+  adv_title: ['▸ Advanced settings (usually not needed)', '▸ Erweiterte Einstellungen (meist nicht nötig)'],
+  adv_hint: ['Portal user name and password are kept only as a note for you. Manufacturers do not let a web page log in with them — data access works with the key above.', 'Portal-Benutzername und -Passwort werden nur als Notiz für Sie gespeichert. Die Hersteller erlauben einer Webseite keine Anmeldung damit – der Datenzugriff läuft über den Schlüssel oben.'],
+  cfg_proxy_what: ['Why a proxy? Browsers do not allow this page to read data directly from the manufacturer portals. A proxy is a small relay service that fetches the data on the page\'s behalf and passes it on. Without one the dashboard keeps showing simulated values.', 'Wozu ein Proxy? Browser erlauben dieser Seite nicht, Daten direkt aus den Herstellerportalen zu lesen. Ein Proxy ist ein kleiner Vermittlungsdienst, der die Daten stellvertretend abholt und weiterreicht. Ohne Proxy zeigt das Dashboard weiterhin simulierte Werte.'],
   ch_status: ['Plant status', 'Anlagenstatus'],
   months: ['Jan,Feb,Mar,Apr,May,Jun,Jul,Aug,Sep,Oct,Nov,Dec', 'Jan,Feb,Mär,Apr,Mai,Jun,Jul,Aug,Sep,Okt,Nov,Dez']
 };
@@ -784,15 +787,17 @@ class SolaxAdapter extends InverterAdapter {
      1. Write `class MyAdapter extends InverterAdapter` with isConfigured(account) and fetchLive(ref, account).
      2. Add one registerBrand('mykey', { name, color, portal, loginUrl, baseUrl, keys, idsLabel, adapter, faults }) call below.
    The credential form, plant editor, filters, charts, exports and the Meldungen catalogue pick the new brand up automatically.
-   `keys` = extra credential fields [fieldName, label (i18n key or plain text), 'text' | 'password'];  `faults` = [code, severity, English, Deutsch].
+   `help` = [English, Deutsch] plain-language note on where to find the key.  `keys` = extra credential fields [fieldName, label (i18n key or plain text), 'text' | 'password'];  `faults` = [code, severity, English, Deutsch].
    ------------------------------------------------------------------------------------- */
 function registerBrand(key, d) {
-  BRANDS[key] = { name: d.name, color: d.color, portal: d.portal, loginUrl: d.loginUrl };
+  BRANDS[key] = { name: d.name, color: d.color, portal: d.portal, loginUrl: d.loginUrl, help: d.help };
   BRAND_DEFAULTS[key] = { loginUrl: d.loginUrl, baseUrl: d.baseUrl, ...(d.defaults || {}) };
-  CRED_FIELDS[key] = [['username', 'f_user', 'text'], ['password', 'f_pass', 'password'], ...d.keys, ['ids', d.idsLabel, 'list'], ['loginUrl', 'acc_login', 'text'], ['baseUrl', 'f_base', 'text']];
+  // 4th element = advanced field (hidden behind "Advanced settings" in the account form)
+  CRED_FIELDS[key] = [...d.keys, ['ids', d.idsLabel, 'list'], ['username', 'f_user', 'text', 1], ['password', 'f_pass', 'password', 1], ['loginUrl', 'acc_login', 'text', 1], ['baseUrl', 'f_base', 'text', 1]];
   FAULTS[key] = d.faults || []; ADAPTERS[key] = new d.adapter(key);
 }
-registerBrand('foxess', { name: 'FoxESS', color: '#f59e0b', portal: 'foxesscloud.com', loginUrl: 'https://www.foxesscloud.com', baseUrl: 'https://www.foxesscloud.com', adapter: FoxEssAdapter,
+registerBrand('foxess', { help: ["Where to find it: log in at foxesscloud.com, click your user name (top right) → User Profile → API Management → Generate API key. Paste the key below and enter the inverter serial number(s).", "So finden Sie ihn: bei foxesscloud.com anmelden, oben rechts auf den Benutzernamen klicken → Benutzerprofil → API-Verwaltung → API-Schlüssel erzeugen. Schlüssel unten einfügen und die Wechselrichter-Seriennummer(n) eintragen."],
+  name: 'FoxESS', color: '#f59e0b', portal: 'foxesscloud.com', loginUrl: 'https://www.foxesscloud.com', baseUrl: 'https://www.foxesscloud.com', adapter: FoxEssAdapter,
   keys: [['apiKey', 'f_fox_key', 'password']], idsLabel: 'f_fox_sn',
   faults: [
     ['ID65 VgridROverRating', 'warning', 'Grid voltage on phase R above rated range', 'Netzspannung an Phase R oberhalb des Nennbereichs'],
@@ -801,7 +806,8 @@ registerBrand('foxess', { name: 'FoxESS', color: '#f59e0b', portal: 'foxesscloud
     ['BMS Lost', 'critical', 'Communication with battery management system lost', 'Kommunikation zum Batteriemanagementsystem unterbrochen'],
     ['PV Volt Fault', 'warning', 'PV input voltage out of range', 'PV-Eingangsspannung außerhalb des Bereichs'],
     ['Meter Lost', 'info', 'Smart meter communication interrupted briefly', 'Smart-Meter-Kommunikation kurzzeitig unterbrochen']] });
-registerBrand('fronius', { name: 'Fronius', color: '#10b981', portal: 'solarweb.com', loginUrl: 'https://www.solarweb.com', baseUrl: 'https://api.solarweb.com/swqapi', adapter: FroniusAdapter,
+registerBrand('fronius', { help: ["Fronius releases data only through its Solar.web Query API. The access key (ID + value) is created in Solar.web under User settings → REST API; Fronius may first have to enable this API for your account. The PV system ID is the long code at the end of the plant's web address.", "Fronius gibt Daten nur über die Solar.web Query API frei. Der Zugangsschlüssel (ID + Wert) wird in Solar.web unter Benutzereinstellungen → REST API erzeugt; ggf. muss Fronius diese API zuerst für Ihr Konto freischalten. Die PV-System-ID ist der lange Code am Ende der Webadresse der Anlage."],
+  name: 'Fronius', color: '#10b981', portal: 'solarweb.com', loginUrl: 'https://www.solarweb.com', baseUrl: 'https://api.solarweb.com/swqapi', adapter: FroniusAdapter,
   keys: [['accessKeyId', 'f_fro_id', 'text'], ['accessKeyValue', 'f_fro_val', 'password']], idsLabel: 'f_fro_ids',
   faults: [
     ['State 307 DC Low', 'info', 'DC input voltage too low for feed-in operation', 'DC-Eingangsspannung zu niedrig für Einspeisebetrieb'],
@@ -810,7 +816,8 @@ registerBrand('fronius', { name: 'Fronius', color: '#10b981', portal: 'solarweb.
     ['State 475 Isolation Error', 'critical', 'Insulation fault between PV generator and ground', 'Isolationsfehler zwischen PV-Generator und Erde'],
     ['State 509 No Feed-in 24h', 'warning', 'No energy fed into the grid in the past 24 hours', 'Keine Einspeisung innerhalb der letzten 24 Stunden'],
     ['State 303 Overtemperature DC', 'warning', 'Over-temperature on the DC side — power derating active', 'Übertemperatur DC-Seite – Leistungsreduzierung aktiv']] });
-registerBrand('solaredge', { name: 'SolarEdge', color: '#06b6d4', portal: 'monitoring.solaredge.com', loginUrl: 'https://monitoring.solaredge.com', baseUrl: 'https://monitoringapi.solaredge.com', adapter: SolarEdgeAdapter,
+registerBrand('solaredge', { help: ["Where to find it: in the monitoring portal open Admin → Site Access → API Access, accept the terms and generate the API key. The Site ID is shown on the same page.", "So finden Sie ihn: im Monitoring-Portal Admin → Anlagenzugang → API-Zugang öffnen, Bedingungen akzeptieren und API-Schlüssel erzeugen. Die Site-ID steht auf derselben Seite."],
+  name: 'SolarEdge', color: '#06b6d4', portal: 'monitoring.solaredge.com', loginUrl: 'https://monitoring.solaredge.com', baseUrl: 'https://monitoringapi.solaredge.com', adapter: SolarEdgeAdapter,
   keys: [['apiKey', 'f_se_key', 'password']], idsLabel: 'f_se_ids',
   faults: [
     ['18xC9 Arc Fault', 'critical', 'Arc fault detected on DC side — inverter shut down', 'Lichtbogen auf der DC-Seite erkannt – Wechselrichter abgeschaltet'],
@@ -819,7 +826,8 @@ registerBrand('solaredge', { name: 'SolarEdge', color: '#06b6d4', portal: 'monit
     ['Optimizer Not Reporting', 'warning', 'One or more power optimizers stopped reporting', 'Ein oder mehrere Leistungsoptimierer melden nicht mehr'],
     ['Night Mode', 'info', 'Inverter entered night mode', 'Wechselrichter in den Nachtmodus gewechselt'],
     ['Temperature Derating', 'info', 'Output reduced due to inverter temperature', 'Ausgangsleistung wegen Wechselrichtertemperatur reduziert']] });
-registerBrand('sma', { name: 'SMA', color: '#8b5cf6', portal: 'developer.sma.de', loginUrl: 'https://ennexos.sunnyportal.com', baseUrl: 'https://monitoring.smaapis.de', adapter: SmaAdapter, defaults: { authUrl: 'https://auth.smaapis.de/oauth2/token' },
+registerBrand('sma', { help: ["SMA requires a registered application at developer.sma.de. After approval SMA issues a Client ID and a Client secret; enter both below together with the plant IDs.", "SMA verlangt eine registrierte Anwendung auf developer.sma.de. Nach Freigabe vergibt SMA eine Client-ID und ein Client-Secret; beides unten zusammen mit den Anlagen-IDs eintragen."],
+  name: 'SMA', color: '#8b5cf6', portal: 'developer.sma.de', loginUrl: 'https://ennexos.sunnyportal.com', baseUrl: 'https://monitoring.smaapis.de', adapter: SmaAdapter, defaults: { authUrl: 'https://auth.smaapis.de/oauth2/token' },
   keys: [['clientId', 'f_sma_cid', 'text'], ['clientSecret', 'f_sma_sec', 'password']], idsLabel: 'f_sma_ids',
   faults: [
     ['101 Grid Voltage Disturbance', 'warning', 'Grid voltage disturbance — grid voltage or impedance too high', 'Netzstörung – Netzspannung oder Netzimpedanz zu hoch'],
@@ -828,7 +836,8 @@ registerBrand('sma', { name: 'SMA', color: '#8b5cf6', portal: 'developer.sma.de'
     ['3501 Insulation Failure', 'critical', 'Insulation resistance to ground too low — check PV generator', 'Isolationswiderstand gegen Erde zu gering – PV-Generator prüfen'],
     ['3401 DC Overvoltage', 'critical', 'DC overvoltage at inverter input — disconnect generator', 'DC-Überspannung am Wechselrichtereingang – Generator trennen'],
     ['8003 Active Power Limit', 'info', 'Active power limited due to temperature derating', 'Wirkleistungsbegrenzung durch Temperatur-Derating']] });
-registerBrand('solax', { name: 'SolaX', color: '#ec4899', portal: 'solaxcloud.com', loginUrl: 'https://www.solaxcloud.com', baseUrl: 'https://www.solaxcloud.com', adapter: SolaxAdapter,
+registerBrand('solax', { help: ["Where to find it: in solaxcloud.com open Service → API and copy the tokenId. The registration number is printed on the WiFi dongle.", "So finden Sie ihn: in solaxcloud.com Service → API öffnen und die tokenId kopieren. Die Registrierungsnummer steht auf dem WLAN-Dongle."],
+  name: 'SolaX', color: '#ec4899', portal: 'solaxcloud.com', loginUrl: 'https://www.solaxcloud.com', baseUrl: 'https://www.solaxcloud.com', adapter: SolaxAdapter,
   keys: [['tokenId', 'f_sx_tok', 'password']], idsLabel: 'f_sx_sn',
   faults: [
     ['Grid Lost Fault', 'critical', 'Grid lost — no AC grid voltage detected', 'Netzausfall – keine AC-Netzspannung erkannt'],
@@ -1388,8 +1397,9 @@ function accountCard(c, i) {
     ? `<textarea class="inp" data-f="cfg.accounts.${i}.${k}" data-re="cred" spellcheck="false">${esc(c[k])}</textarea>`
     : `<input class="inp" type="${type}" value="${esc(c[k])}" data-f="cfg.accounts.${i}.${k}" data-re="cred" autocomplete="${type === 'password' ? 'new-password' : 'off'}" spellcheck="false">`}</label>`;
   return `<details class="cred" data-acc="${esc(c.id)}"${state.credOpen[c.id] ? ' open' : ''}><summary><span class="avatar" style="background:${BRANDS[b].color}">${esc(BRANDS[b].name[0])}</span><span>${esc(c.label)}<small class="t-mu" style="display:block;font-weight:500">${esc(BRANDS[b].name)} · ${esc(BRANDS[b].portal)} · ${t('acc_plants', { n })}</small></span>${status}</summary>
-    <div class="body"><div class="formgrid">${inp('label', 'acc_label', 'text')}${CRED_FIELDS[b].map(f => inp(...f)).join('')}</div>
-      <p class="hint">${t('cfg_userpass_hint')}</p><div style="margin-top:.7rem;display:flex;gap:.5rem;flex-wrap:wrap"><button class="btn" data-act="testCred" data-v="${esc(c.id)}">${ic('plug-zap')}${t('cr_test')}</button>
+    <div class="body">${BRANDS[b].help ? `<div class="note info">${ic('info')}<span>${esc(BRANDS[b].help[state.lang === 'de' ? 1 : 0])}</span></div>` : ''}
+      <div class="formgrid">${inp('label', 'acc_label', 'text')}${CRED_FIELDS[b].filter(f => !f[3]).map(f => inp(...f)).join('')}</div>
+      <details class="adv" style="margin-top:.7rem"><summary>${t('adv_title')}</summary><div class="formgrid" style="margin-top:.6rem">${CRED_FIELDS[b].filter(f => f[3]).map(f => inp(...f)).join('')}</div><p class="hint">${t('adv_hint')}</p></details><div style="margin-top:.7rem;display:flex;gap:.5rem;flex-wrap:wrap"><button class="btn" data-act="testCred" data-v="${esc(c.id)}">${ic('plug-zap')}${t('cr_test')}</button>
       ${url ? `<a class="btn" href="${esc(url)}" target="_blank" rel="noopener noreferrer">${ic('external-link')}${t('acc_open')}</a>` : ''}<span style="flex:1"></span><button class="btn danger" data-act="accDel" data-v="${esc(c.id)}">${ic('trash-2')}${t('acc_del')}</button></div></div></details>`;
 }
 function viewConfig() {
@@ -1398,7 +1408,7 @@ function viewConfig() {
     ${Store.persistent ? '' : `<div class="note">${ic('triangle-alert')}<span>${t('cfg_nostore')}</span></div>`}
     <div class="card" style="margin-bottom:.85rem"><div class="head"><h3>${ic('radio-tower')}${t('cfg_engine')}</h3><span>${srcHtml()}</span></div>
       <div class="formgrid"><label class="field"><span>${t('cfg_mode')}</span><select class="inp" data-f="cfg.engine.mode" data-re="cfgview">${opts([['auto', t('cfg_mode_auto')], ['sim', t('cfg_mode_sim')]], e.mode)}</select></label>
-        <label class="field" style="grid-column:span 2"><span>${t('cfg_proxy')}</span><input class="inp" type="url" value="${esc(e.proxy)}" placeholder="https://…/?url=" data-f="cfg.engine.proxy" data-re="cfg" spellcheck="false"><small>${t('cfg_proxy_hint')}</small></label>
+        <label class="field" style="grid-column:span 2"><span>${t('cfg_proxy')}</span><input class="inp" type="url" value="${esc(e.proxy)}" placeholder="https://…/?url=" data-f="cfg.engine.proxy" data-re="cfg" spellcheck="false"><small>${t('cfg_proxy_what')}</small><small>${t('cfg_proxy_hint')}</small></label>
         ${numF('poll', 'cfg_poll', 10, 'cfg_poll_hint')}${numF('feedIn', 'cfg_feed', 0.001)}${numF('selfPrice', 'cfg_selfp', 0.01)}${numF('co2', 'cfg_co2', 0.01)}</div>
       <div style="margin-top:.8rem"><button class="btn" data-act="pollNow">${ic('refresh-cw')}${t('cfg_poll_now')}</button></div></div>
     <div class="card" style="margin-bottom:.85rem"><div class="head"><h3>${ic('key-round')}${t('cfg_creds')} <small>${accounts().length}</small></h3><div style="display:flex;gap:.4rem"><select class="inp" id="accBrand" style="width:auto" aria-label="${t('p_brand')}">${opts(Object.keys(BRANDS).map(b => [b, BRANDS[b].name]), 'fronius')}</select><button class="btn pri" data-act="accAdd">${ic('plus')}${t('acc_add')}</button></div></div>
