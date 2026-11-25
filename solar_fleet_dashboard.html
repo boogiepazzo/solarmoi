@@ -120,6 +120,12 @@ main{padding:clamp(.8rem,1.6vw,1.8rem) clamp(.8rem,2vw,2rem) 3rem;max-width:3600
 .b-em{background:var(--em-bg);color:var(--em)}.b-am{background:var(--am-bg);color:var(--am)}.b-cy{background:var(--cy-bg);color:var(--cy)}.b-rd{background:var(--rd-bg);color:var(--rd)}.b-vi{background:var(--vi-bg);color:var(--vi)}.b-mu{background:var(--card2);color:var(--muted)}
 .chartbox{position:relative;height:clamp(15rem,30vh,26rem)}
 .chartbox.tall{height:clamp(19rem,42vh,34rem)}
+.fleetcharts{grid-template-columns:repeat(auto-fit,minmax(min(100%,30rem),1fr));margin-bottom:.85rem}
+@media (min-width:1500px){.fleetcharts{grid-template-columns:2fr 2fr minmax(16rem,1fr)}}
+.donutc{position:absolute;inset:0;display:grid;place-content:center;text-align:center;pointer-events:none}
+.donutc b{font-size:2rem;line-height:1}.donutc small{color:var(--muted);font-size:.74rem}
+.stlist button{display:flex;justify-content:space-between;align-items:center;width:100%;background:none;border:0;border-top:1px solid var(--border);padding:.5rem .2rem;border-radius:.3rem;transition:background .15s}
+.stlist button:hover,.stlist button.on{background:var(--card2)}
 .chartmsg{position:absolute;inset:0;display:grid;place-items:center;color:var(--muted);font-size:.85rem;text-align:center;padding:1rem}
 .legend{display:flex;flex-wrap:wrap;gap:.3rem 1rem;margin-top:.6rem;font-size:.76rem;color:var(--muted)}
 .legend i{display:inline-block;width:.7rem;height:.7rem;border-radius:.2rem;margin-right:.35rem;vertical-align:-.05em}
@@ -459,6 +465,7 @@ const I18N = {
   lock_card: ['Access protection', 'Zugriffsschutz'], lock_new: ['New configuration password', 'Neues Konfigurationspasswort'], lock_set: ['Change password', 'Passwort ändern'], lock_changed: ['Password changed.', 'Passwort geändert.'],
   lock_short: ['Use at least 4 characters.', 'Mindestens 4 Zeichen verwenden.'], lock_now: ['Lock configuration', 'Konfiguration sperren'],
   lock_hint: ['This password keeps casual users out of the configuration tab. It is checked in the browser only and is not a substitute for SharePoint permissions.', 'Dieses Passwort hält Gelegenheitsnutzer von der Konfiguration fern. Es wird nur im Browser geprüft und ersetzt keine SharePoint-Berechtigungen.'],
+  ch_status: ['Plant status', 'Anlagenstatus'],
   months: ['Jan,Feb,Mar,Apr,May,Jun,Jul,Aug,Sep,Oct,Nov,Dec', 'Jan,Feb,Mär,Apr,Mai,Jun,Jul,Aug,Sep,Okt,Nov,Dez']
 };
 function t(k, v) {
@@ -504,7 +511,8 @@ function defaultPlants() {
     P('P-006', 'Kühlhaus Cottbus', 'Brandenburg Agrar AG', 'Cottbus, Brandenburg, DE', 51.76, 99.8, 'foxess', 'R100 (3-ph)', 0, 'offline', '2023-08-09'),
     P('P-007', 'Nave Industrial Sabadell I', 'Sabadell Industrial SL', 'Sabadell, ES', 41.55, 420, 'solaredge', 'SE120K (3×)', 0, 'online', '2022-02-14'),
     P('P-008', 'Almacén Terrassa', 'Sabadell Industrial SL', 'Terrassa, ES', 41.56, 150, 'solax', 'X3-FORTH 80K + 50K', 0, 'online', '2023-11-02'),
-    P('P-009', 'Wohnquartier Potsdam – Haus A', 'Havel Wohnbau eG', 'Potsdam, Brandenburg, DE', 52.4, 29.9, 'foxess', 'H3-12.0-E (2×)', 20.8, 'online', '2022-10-20'),
+// Mirrors the real FoxESS Cloud plant (9.0 kWp residential PV, registered 18.11.2026, no meter, no battery); customer and inverter model still to be filled in.
+    P('P-009', 'Pritzwalker Straße 12', 'Nicht zugeordnet', 'Berlin, DE', 52.53, 9.0, 'foxess', 'FoxESS (Modell offen)', 0, 'online', '2026-11-18', '', { meter: false }),
     P('P-010', 'Wohnquartier Potsdam – Haus B', 'Havel Wohnbau eG', 'Potsdam, Brandenburg, DE', 52.4, 24.6, 'foxess', 'H3-10.0-E (2×)', 15.6, 'warning', '2022-10-20'),
     P('P-011', 'Reihenhäuser Werder (Havel)', 'Havel Wohnbau eG', 'Werder, Brandenburg, DE', 52.38, 9.8, 'solaredge', 'SE10K-RWS Home Hub', 9.7, 'online', '2024-04-05'),
     P('P-012', 'Autohaus Lindner – Showroom', 'Autohaus Lindner KG', 'Hamburg-Altona, DE', 53.55, 78.4, 'fronius', 'Tauro 50-3-D + Symo 20.0', 0, 'online', '2021-07-27'),
@@ -1148,6 +1156,11 @@ function cfgPlant(p, tf, light, o = {}) {
     line(t('d_cons'), v(r => r.load), '#f59e0b', { order: 1, stack: 'c' }), line(t('k_import'), v(r => r.imp), '#8b5cf6', { order: 1, stack: 'i', borderDash: [5, 4] })] },
     options: baseOpts(light, { stacked: true, y: t('ax_energy'), unit: 'kWh', xTicks: 16, ...o }) };
 }
+/** Fleet health donut (online / warning / offline). */
+function cfgStatus(list, o = {}) {
+  return { type: 'doughnut', data: { labels: STATUSES.map(s => t('st_' + s)), datasets: [{ data: STATUSES.map(s => list.filter(p => p.status === s).length), backgroundColor: ['#10b981', '#f59e0b', '#f43f5e'], borderWidth: 0, hoverOffset: 4 }] },
+    options: { locale: loc(), responsive: true, maintainAspectRatio: false, cutout: '72%', animation: o.anim === false ? false : { duration: 450 }, plugins: { legend: { display: false } } } };
+}
 const plantChartTitle = tf => tf === 'rt' ? t('ch_rt') : tf === 'today' ? t('ch_today') : tf === '12m' ? t('ch_12m') : t('ch_days', { n: tf === '7d' ? 7 : 30 });
 
 /* =====================================================================================
@@ -1223,10 +1236,12 @@ function viewFleet() {
   const f = state.filters, r = rankData(plants());
   return `<div class="pagehead"><div><h1>${t('fleet_title')}</h1><p>${t('fleet_sub')} · <span id="upd"></span></p></div><div class="sp">${exportBtns()}</div></div>
     ${kpiHtml(kpiFleet(Metrics.agg(plants())))}
-    <div class="grid two">
+    <div class="grid fleetcharts">
       <div class="card"><div class="head"><h3>${ic('area-chart')}${t('ch_stack')}</h3><div class="seg">${['brand', 'customer'].map(m => `<button class="${state.stackMode === m ? 'on' : ''}" data-act="stack" data-v="${m}">${t('by_' + m)}</button>`).join('')}</div></div><div class="chartbox tall"><canvas id="chStack"></canvas></div></div>
       <div class="card"><div class="head"><h3>${ic('bar-chart-horizontal')}${t('ch_rank')} <small>${t(r.useY ? 'yesterday' : 'today')}</small></h3></div><div class="chartbox tall"><canvas id="chRank"></canvas></div>
         <div class="legend"><span><i style="background:#10b981"></i>${t('rank_ok')}</span><span><i style="background:#f59e0b"></i>${t('rank_low')}</span><span><i style="background:#f43f5e"></i>${t('rank_off')}</span></div></div>
+      <div class="card"><div class="head"><h3>${ic('pie-chart')}${t('ch_status')}</h3></div><div class="chartbox" style="height:13rem"><canvas id="chStatus"></canvas><div class="donutc"><b class="num">${plants().length}</b><small>${t('x_plants_n')}</small></div></div>
+        <div class="stlist" style="margin-top:.8rem">${STATUSES.map(s => `<button class="${f.status === s ? 'on' : ''}" data-act="fStatus" data-v="${s}"><span class="chip b-${ST_TONE[s]}"><span class="dot"></span>${t('st_' + s)}</span><b class="num">${plants().filter(p => p.status === s).length}</b></button>`).join('')}</div></div>
     </div>
     <div class="pagehead" style="margin-top:1.4rem"><div><h1 style="font-size:1.15rem">${t('grid_title')}</h1><p id="shown"></p></div></div>
     <div class="filters"><label class="search">${ic('search')}<input class="inp" type="search" placeholder="${t('search')}" value="${esc(f.q)}" data-f="filters.q" data-re="grid" aria-label="${t('search')}"></label>
@@ -1378,7 +1393,7 @@ function viewConfig() {
 /* ---------- render / live loop ---------- */
 function drawCharts(anim) {
   const L = isLight(), o = { anim };
-  if (state.view === 'fleet') { mkChart('chStack', cfgStack(plants(), state.stackMode, L, o)); mkChart('chRank', cfgRank(plants(), L, o)); }
+  if (state.view === 'fleet') { mkChart('chStack', cfgStack(plants(), state.stackMode, L, o)); mkChart('chRank', cfgRank(plants(), L, o)); mkChart('chStatus', cfgStatus(plants(), o)); }
   else if (state.view === 'customer') { mkChart('chStack', cfgStack(custPlants(), 'plant', L, o)); mkChart('chDaily', cfgDaily(custPlants(), 30, L, o)); }
   else if (state.view === 'plant' && plantById(state.selPlant)) mkChart('chPlant', cfgPlant(plantById(state.selPlant), state.timeframe, L, o));
 }
@@ -1659,6 +1674,7 @@ const Actions = {
   closeModal, overlay(el, ev) { if (ev.target === el) closeModal(); },
   openPlant(el) { state.selPlant = el.dataset.v; state.view = 'plant'; render(); window.scrollTo({ top: 0 }); },
   stack(el) { state.stackMode = el.dataset.v; render(); },
+  fStatus(el) { state.filters.status = state.filters.status === el.dataset.v ? '' : el.dataset.v; render(); const g = $('#plantGrid'); if (g) g.scrollIntoView({ behavior: 'smooth', block: 'center' }); },
   tf(el) { state.timeframe = el.dataset.v; render(); },
   ack(el, ev) { ev.stopPropagation(); Log.ack([el.dataset.v]); toast(t('ack_n', { n: 1 }), 'ok', 2000); render(); },
   ackAll() { const ids = Log.filtered().filter(e => !e.ack && e.sev !== 'info').map(e => e.id); if (ids.length) Log.ack(ids); toast(t('ack_n', { n: ids.length }), 'ok', 2500); render(); },
