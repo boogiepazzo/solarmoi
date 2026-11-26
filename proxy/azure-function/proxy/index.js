@@ -10,7 +10,7 @@ const ALLOWED_HOSTS = [
   'www.foxesscloud.com', 'api.solarweb.com', 'monitoringapi.solaredge.com',
   'monitoring.smaapis.de', 'auth.smaapis.de', 'sandbox.smaapis.de', 'www.solaxcloud.com', 'global.solaxcloud.com'
 ];
-const FORWARD = ['content-type', 'accept', 'token', 'timestamp', 'signature', 'lang', 'accesskeyid', 'accesskeyvalue', 'x-api-key', 'authorization'];
+const FORWARD = ['content-type', 'accept', 'token', 'timestamp', 'signature', 'lang', 'accesskeyid', 'accesskeyvalue', 'x-api-key', 'authorization', 'user-agent'];
 const CORS = {
   'Access-Control-Allow-Origin': '*',
   'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',
