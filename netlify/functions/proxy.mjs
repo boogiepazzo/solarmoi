@@ -16,7 +16,7 @@ const ALLOWED_HOSTS = [
   'www.solaxcloud.com', 'global.solaxcloud.com'                     // SolaX
 ];
 // Request headers the dashboard is allowed to pass on to the manufacturer.
-const FORWARD = ['content-type', 'accept', 'token', 'timestamp', 'signature', 'lang', 'accesskeyid', 'accesskeyvalue', 'x-api-key', 'authorization'];
+const FORWARD = ['content-type', 'accept', 'token', 'timestamp', 'signature', 'lang', 'accesskeyid', 'accesskeyvalue', 'x-api-key', 'authorization', 'user-agent'];
 const CORS = {
   'Access-Control-Allow-Origin': '*',
   'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',

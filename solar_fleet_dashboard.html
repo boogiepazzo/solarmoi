@@ -446,7 +446,8 @@ const I18N = {
   actions: ['Actions', 'Aktionen'],
   // errors (Meldungen)
   err_network: ['Network / CORS error — the browser could not reach the API. Configure a CORS proxy.', 'Netzwerk-/CORS-Fehler – der Browser konnte die API nicht erreichen. CORS-Proxy konfigurieren.'],
-  err_auth: ['Authentication failed — check the API key / credentials.', 'Authentifizierung fehlgeschlagen – API-Schlüssel / Zugangsdaten prüfen.'],
+  err_auth: ['Authentication failed — check the API key / credentials. {d}', 'Authentifizierung fehlgeschlagen – API-Schlüssel / Zugangsdaten prüfen. {d}'],
+  err_relay: ['The relay (proxy) refused the request: {d}', 'Der Proxy hat die Anfrage abgelehnt: {d}'],
   err_timeout: ['The API did not respond in time.', 'Die API hat nicht rechtzeitig geantwortet.'], err_http: ['The API returned HTTP {d}.', 'Die API antwortete mit HTTP {d}.'],
   err_api: ['The API reported an error: {d}', 'Die API meldete einen Fehler: {d}'], err_parse: ['Unexpected API response format.', 'Unerwartetes Antwortformat der API.'],
   err_noref: ['No device / plant reference configured for this brand.', 'Keine Geräte-/Anlagenreferenz für diesen Hersteller hinterlegt.'], err_rate: ['API rate limit reached.', 'API-Abfragelimit erreicht.'],
@@ -685,7 +686,10 @@ const Http = {
     try { res = await fetch(target, { method, headers, body, signal: ctl.signal, mode: 'cors', credentials: 'omit', cache: 'no-store' }); }
     catch (e) { throw new ApiError(e.name === 'AbortError' ? 'timeout' : 'network'); }
     finally { clearTimeout(timer); }
-    if (res.status === 401 || res.status === 403) throw new ApiError('auth');
+    if (res.status === 401 || res.status === 403) { // tell a refusal by our own relay apart from one by the manufacturer
+      const j = await res.json().catch(() => null);
+      throw j && typeof j.error === 'string' ? new ApiError('relay', j.error) : new ApiError('auth', `(HTTP ${res.status})`);
+    }
     if (res.status === 429) throw new ApiError('rate');
     if (!res.ok) throw new ApiError('http', res.status);
     try { return await res.json(); } catch (e) { throw new ApiError('parse'); }
@@ -696,6 +700,8 @@ const Http = {
  * Base adapter. Every manufacturer adapter normalises its API into
  *   { pv, load, grid (+ feed-in / − import), batt (+ charging), soc (%), eToday (kWh), eTotal (kWh) }   — power in kW.
  */
+/** Copy of an account with surrounding spaces / line breaks removed — pasted keys often carry them and break signatures. */
+const cleanAcc = c => Object.fromEntries(Object.entries(c).map(([k, v]) => [k, typeof v === 'string' ? v.trim() : v]));
 class InverterAdapter {
   constructor(brand) { this.brand = brand; }
   isConfigured(c) { return false; }
@@ -712,7 +718,7 @@ class InverterAdapter {
     if (!this.isConfigured(c)) throw new ApiError('nokey');
     const ref = splitIds(c.ids)[0] || (plants().find(p => p.brand === this.brand && p.extId && accountFor(p) === c) || {}).extId;
     if (!ref) throw new ApiError('noref');
-    return this.fetchLive(ref, c);
+    return this.fetchLive(ref, cleanAcc(c));
   }
 }
 
@@ -724,9 +730,10 @@ class FoxEssAdapter extends InverterAdapter {
     return { 'Content-Type': 'application/json', token: c.apiKey, timestamp: ts, lang: 'en', signature: md5(path + '\\r\\n' + c.apiKey + '\\r\\n' + ts) };
   }
   async fetchLive(sn, c) {
-    const path = '/op/v0/device/real/query';
-    const j = await Http.json(this.base(c) + path, { method: 'POST', headers: this.headers(path, c), body: JSON.stringify({ sn, variables: ['pvPower', 'loadsPower', 'feedinPower', 'gridConsumptionPower', 'batChargePower', 'batDischargePower', 'SoC', 'todayYield', 'generationPower'] }) });
-    if (j.errno !== 0) throw new ApiError([40256, 41807, 41808, 41809, 41930].includes(j.errno) ? 'auth' : j.errno === 40400 ? 'rate' : 'api', `${j.errno} ${j.msg || ''}`);
+    const path = '/op/v1/device/real/query'; // v0 (single "sn") is deprecated; v1 takes a list of serial numbers
+    const j = await Http.json(this.base(c) + path, { method: 'POST', headers: this.headers(path, c), body: JSON.stringify({ sns: [sn], variables: ['pvPower', 'loadsPower', 'feedinPower', 'gridConsumptionPower', 'batChargePower', 'batDischargePower', 'SoC', 'todayYield', 'generationPower'] }) });
+    // FoxESS answers HTTP 200 with its own error number; show it verbatim so the cause is visible (40256 = header/signature problem, 40257 = request body, 40400 = too many requests)
+    if (j.errno !== 0) throw new ApiError([41807, 41808, 41809].includes(j.errno) ? 'auth' : j.errno === 40400 ? 'rate' : 'api', `FoxESS errno ${j.errno}${j.msg ? ': ' + j.msg : ''}`);
     const v = {}; ((j.result && j.result[0] && j.result[0].datas) || []).forEach(d => v[d.variable] = num(d.value));
     if (!Object.keys(v).length) throw new ApiError('parse');
     return { pv: v.pvPower ?? v.generationPower, load: v.loadsPower, grid: (v.feedinPower || 0) - (v.gridConsumptionPower || 0), batt: (v.batChargePower || 0) - (v.batDischargePower || 0), soc: v.SoC, eToday: v.todayYield };
@@ -914,7 +921,7 @@ const Live = {
     await Promise.all(list.map(async p => {
       const a = ADAPTERS[p.brand], c = accountFor(p);
       try {
-        const v = await a.fetchLive(a.ref(p, c), c); const clean = {};
+        const v = await a.fetchLive(a.ref(p, c), cleanAcc(c)); const clean = {};
         for (const k of ['pv', 'load', 'grid', 'batt', 'soc', 'eToday', 'eTotal']) if (num(v[k]) != null) clean[k] = num(v[k]);
         if (clean.pv == null) throw new ApiError('parse');
         this.data[p.id] = { ts: Date.now(), v: clean }; delete this.reported[c.id]; state.credStatus[c.id] = { ok: true }; ok++;
