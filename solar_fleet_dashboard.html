@@ -73,6 +73,7 @@ h1,h2,h3{margin:0;font-weight:650;letter-spacing:-.01em}
 .badge.live{background:var(--em-bg);color:var(--em);border-color:var(--em)}
 .badge.imp{background:var(--cy-bg);color:var(--cy);border-color:var(--cy)}
 .badge.sim{background:var(--am-bg);color:var(--am);border-color:var(--am)}
+.badge.none{background:var(--card2);color:var(--muted);border-color:var(--border2)}
 .dot{width:.55rem;height:.55rem;border-radius:50%;background:currentColor;position:relative;flex:none}
 .pulse::after{content:"";position:absolute;inset:-.28rem;border-radius:50%;border:2px solid currentColor;animation:pulse 1.6s ease-out infinite}
 @keyframes pulse{0%{transform:scale(.5);opacity:.9}100%{transform:scale(1.5);opacity:0}}
@@ -219,6 +220,11 @@ details.cred .st{margin-left:auto;font-size:.74rem;font-weight:600}
 .note{display:flex;gap:.6rem;padding:.65rem .8rem;border-radius:.7rem;font-size:.8rem;background:var(--am-bg);color:var(--am);margin-bottom:.8rem}
 .note.info{background:var(--cy-bg);color:var(--cy)}
 .hint{color:var(--muted);font-size:.76rem;margin:.4rem 0 0}
+.diag{list-style:none;margin:.8rem 0 0;padding:.7rem .8rem;display:flex;flex-direction:column;gap:.45rem;font-size:.82rem;background:var(--solid);border:1px solid var(--border);border-radius:.7rem}
+.diag li{display:flex;gap:.5rem;align-items:flex-start}.diag li span{color:var(--text)}
+.empty-steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(15rem,1fr));gap:.7rem;margin-top:.8rem}
+.empty-steps>div{background:var(--card2);border:1px solid var(--border);border-radius:.7rem;padding:.8rem;display:flex;flex-direction:column;gap:.6rem;align-items:flex-start}
+.empty-steps b{font-size:.9rem}.empty-steps p{margin:0;color:var(--muted);font-size:.8rem}
 
 /* ---------- modal & toast ---------- */
 .overlay{position:fixed;inset:0;z-index:80;background:rgba(2,6,12,.62);backdrop-filter:blur(4px);display:grid;place-items:center;padding:1rem;animation:fade .18s}
@@ -338,10 +344,11 @@ const I18N = {
   app_title: ['Solar Fleet Control', 'Solar-Flottenleitstand'], app_sub: ['PV asset monitoring · SCADA / EMS', 'PV-Anlagenüberwachung · SCADA / EMS'],
   nav_fleet: ['Fleet Overview', 'Flottenübersicht'], nav_customer: ['Customer Portfolio', 'Kundenportfolio'], nav_plant: ['Installation', 'Einzelanlage'],
   nav_log: ['Notification Log', 'Meldungsprotokoll'], nav_config: ['Configuration & Credentials', 'Konfiguration & Zugangsdaten'],
-  badge_live: ['LIVE API', 'LIVE-API'], badge_sim: ['SIMULATED / CACHED', 'SIMULIERT / CACHE'],
-  badge_live_tip: ['{n} of {m} installations deliver live API data. Historical series are simulated.', '{n} von {m} Anlagen liefern Live-API-Daten. Historische Verläufe sind simuliert.'],
-  badge_sim_tip: ['No live API data — showing simulated 15-minute telemetry.', 'Keine Live-API-Daten – simulierte 15-Minuten-Telemetrie wird angezeigt.'],
-  src_live: ['Live', 'Live'], src_cached: ['Cached', 'Cache'], src_sim: ['Simulated', 'Simuliert'],
+  badge_live: ['LIVE API', 'LIVE-API'], badge_sim: ['DEMO DATA', 'DEMO-DATEN'], badge_none: ['NO DATA YET', 'NOCH KEINE DATEN'],
+  badge_live_tip: ['{n} of {m} installations deliver live API data.', '{n} von {m} Anlagen liefern Live-API-Daten.'],
+  badge_sim_tip: ['Demo mode is on: installations without real data show invented values.', 'Demo-Modus ist an: Anlagen ohne echte Daten zeigen erfundene Werte.'],
+  badge_none_tip: ['No real data connected yet. Import a portal export or connect a live API. Demo data can be switched on in Configuration.', 'Noch keine echten Daten verbunden. Portal-Export importieren oder Live-API verbinden. Demo-Daten lassen sich in der Konfiguration einschalten.'],
+  src_live: ['Live', 'Live'], src_cached: ['Cached', 'Cache'], src_sim: ['Simulated (demo)', 'Simuliert (Demo)'], src_none: ['No data', 'Keine Daten'], src_hist: ['Earlier live data', 'Frühere Live-Daten'],
   alert_none: ['No open notifications', 'Keine offenen Meldungen'], alert_open: ['{n} open: {txt}', '{n} offen: {txt}'],
   theme_toggle: ['Toggle light / dark mode', 'Hell-/Dunkelmodus umschalten'], lang_toggle: ['Language', 'Sprache'],
   role_asset_manager: ['Lead Asset Manager', 'Leitender Asset Manager'], role_om_engineer: ['O&M Engineer', 'O&M-Ingenieur'],
@@ -370,7 +377,7 @@ const I18N = {
   ch_rank: ['Specific yield ranking', 'Rangliste spezifischer Ertrag'], rank_ok: ['On target', 'Im Soll'], rank_low: ['Underperforming (< 75 % of median)', 'Minderertrag (< 75 % des Medians)'], rank_off: ['Offline', 'Offline'],
   ax_power: ['Power (kW)', 'Leistung (kW)'], ax_time: ['Time of day', 'Uhrzeit'], ax_spec: ['Specific yield (kWh/kWp)', 'Spezifischer Ertrag (kWh/kWp)'], ax_energy: ['Energy (kWh)', 'Energie (kWh)'],
   grid_title: ['Installations', 'Anlagen'], f_customer: ['Customer', 'Kunde'], f_brand: ['Inverter make', 'Wechselrichter-Hersteller'], f_status: ['Health status', 'Anlagenzustand'],
-  st_online: ['Online', 'Online'], st_warning: ['Warning / Meldung', 'Warnung / Meldung'], st_offline: ['Offline', 'Offline'],
+  st_online: ['Online', 'Online'], st_warning: ['Warning / Meldung', 'Warnung / Meldung'], st_offline: ['Offline', 'Offline'], st_nodata: ['No data', 'Keine Daten'],
   c_power: ['Power', 'Leistung'], c_today: ['Today', 'Heute'], c_spec: ['kWh/kWp', 'kWh/kWp'], c_soc: ['Battery {p} %', 'Speicher {p} %'], no_match: ['No installations match the current filters.', 'Keine Anlagen entsprechen den aktuellen Filtern.'],
   shown: ['{n} of {m} shown', '{n} von {m} angezeigt'],
   // customer
@@ -414,17 +421,17 @@ const I18N = {
   p_id: ['Plant ID', 'Anlagen-ID'], p_name: ['Project name', 'Projektname'], p_customer: ['Customer name', 'Kundenname'], p_location: ['Location', 'Standort'], p_kwp: ['Installed capacity (kWp)', 'Installierte Leistung (kWp)'],
   p_brand: ['Inverter brand', 'Wechselrichter-Marke'], p_model: ['Inverter model', 'Wechselrichter-Modell'], p_batt: ['Battery capacity (kWh)', 'Speicherkapazität (kWh)'], p_status: ['Status', 'Status'],
   p_lat: ['Latitude (°N)', 'Breitengrad (°N)'], p_ext: ['API reference (SN / UUID / site ID)', 'API-Referenz (SN / UUID / Site-ID)'], p_comm: ['Commissioning date', 'Inbetriebnahmedatum'],
-  p_lat_hint: ['Used by the simulation for sun position.', 'Wird von der Simulation für den Sonnenstand verwendet.'], p_ext_hint: ['Identifier of this plant in the manufacturer portal.', 'Kennung dieser Anlage im Herstellerportal.'],
+  p_lat_hint: ['Only used for demo data (sun position).', 'Nur für Demo-Daten verwendet (Sonnenstand).'], p_ext_hint: ['Identifier of this plant in the manufacturer portal.', 'Kennung dieser Anlage im Herstellerportal.'],
   p_live: ['Live power (kW)', 'Aktuelle Leistung (kW)'], p_today: ['Yield today (kWh)', 'Ertrag heute (kWh)'], p_month: ['Yield month (MWh)', 'Ertrag Monat (MWh)'], p_life: ['Lifetime yield (MWh)', 'Gesamtertrag (MWh)'],
   p_spec: ['Specific yield today (kWh/kWp)', 'Spez. Ertrag heute (kWh/kWp)'], p_pr: ['PR month (%)', 'PR Monat (%)'],
   // config
   cfg_title: ['Configuration & Credentials', 'Konfiguration & Zugangsdaten'], cfg_sub: ['Data engine, manufacturer API access and fleet master data', 'Datenschnittstelle, Hersteller-API-Zugänge und Anlagenstammdaten'],
-  cfg_engine: ['Data engine', 'Datenschnittstelle'], cfg_mode: ['Operating mode', 'Betriebsmodus'], cfg_mode_auto: ['Live API with automatic simulation fallback', 'Live-API mit automatischem Simulations-Fallback'], cfg_mode_sim: ['Simulation only', 'Nur Simulation'],
-  cfg_proxy: ['CORS proxy URL (optional)', 'CORS-Proxy-URL (optional)'],
-  cfg_proxy_hint: ['e.g. https://my-worker.example.workers.dev/?url=  — the target URL is appended URL-encoded, or use a {url} placeholder. Leave empty for direct browser requests.', 'z. B. https://my-worker.example.workers.dev/?url=  – die Ziel-URL wird URL-kodiert angehängt, alternativ Platzhalter {url}. Leer lassen für direkte Browser-Anfragen.'],
+  cfg_engine: ['Data engine', 'Datenschnittstelle'], cfg_mode: ['Live API', 'Live-API'], cfg_mode_auto: ['On (where a key is entered)', 'An (wo ein Schlüssel eingetragen ist)'], cfg_mode_sim: ['Off', 'Aus'],
+  cfg_proxy: ['Proxy addresses — one per line, tried in order', 'Proxy-Adressen – eine pro Zeile, der Reihe nach versucht'],
+  cfg_proxy_hint: ['Accepted: a bare address (https://name.workers.dev), one ending in ?url= or =, one with {url}, or a path-style relay ending in “/”. If one fails, the next is tried; a direct connection is tried last.', 'Möglich: nur die Adresse (https://name.workers.dev), eine Adresse mit ?url= oder = am Ende, eine mit {url} oder ein Pfad-Relay mit „/“ am Ende. Schlägt einer fehl, wird der nächste versucht; zuletzt eine direkte Verbindung.'],
   cfg_poll: ['Polling interval (seconds)', 'Abfrageintervall (Sekunden)'], cfg_poll_hint: ['Mind manufacturer rate limits (SolarEdge: 300 requests/day).', 'Hersteller-Limits beachten (SolarEdge: 300 Anfragen/Tag).'],
   cfg_feed: ['Feed-in tariff (€/kWh)', 'Einspeisevergütung (€/kWh)'], cfg_selfp: ['Value of self-consumed energy (€/kWh)', 'Wert des Eigenverbrauchs (€/kWh)'], cfg_co2: ['CO₂ factor (kg/kWh)', 'CO₂-Faktor (kg/kWh)'],
-  cfg_poll_now: ['Poll live APIs now', 'Live-APIs jetzt abfragen'], cfg_poll_none: ['No installation has API credentials and an API reference yet — staying in simulation.', 'Noch keine Anlage mit API-Zugang und API-Referenz – Simulation bleibt aktiv.'],
+  cfg_poll_now: ['Poll live APIs now', 'Live-APIs jetzt abfragen'], cfg_poll_none: ['No installation has an API key and a serial number / plant ID yet.', 'Noch keine Anlage mit API-Schlüssel und Seriennummer / Anlagen-ID.'],
   cfg_poll_res: ['Live poll: {ok} OK, {fail} failed', 'Live-Abfrage: {ok} OK, {fail} fehlgeschlagen'],
   cfg_creds: ['Manufacturer API credentials', 'Hersteller-API-Zugangsdaten'],
   cfg_sec: ['Credentials are stored unencrypted in this browser\'s localStorage. Use dedicated read-only API keys and do not use this on shared computers.', 'Zugangsdaten werden unverschlüsselt im localStorage dieses Browsers gespeichert. Verwenden Sie eigene Nur-Lese-API-Schlüssel und nutzen Sie dies nicht auf gemeinsam genutzten Rechnern.'],
@@ -439,19 +446,19 @@ const I18N = {
   cr_testing: ['Testing…', 'Teste…'], cr_ok_msg: ['{b}: connection successful ({v}).', '{b}: Verbindung erfolgreich ({v}).'],
   cfg_fleet: ['Fleet plant manager', 'Anlagenverwaltung'], cfg_add_plant: ['Add installation', 'Anlage hinzufügen'], cfg_edit_plant: ['Edit installation', 'Anlage bearbeiten'],
   cfg_del_plant: ['Delete installation “{n}”?', 'Anlage „{n}“ löschen?'], cfg_saved: ['Saved', 'Gespeichert'], cfg_id_dup: ['Plant ID already exists.', 'Anlagen-ID existiert bereits.'], cfg_req: ['Please fill in ID, project name, customer and capacity.', 'Bitte ID, Projektname, Kunde und Leistung ausfüllen.'],
-  cfg_backup: ['Backup & restore', 'Sicherung & Wiederherstellung'], cfg_export: ['Export JSON', 'JSON exportieren'], cfg_import: ['Import JSON', 'JSON importieren'], cfg_reset: ['Reset to sample fleet', 'Auf Beispiel-Flotte zurücksetzen'],
+  cfg_backup: ['Backup & restore', 'Sicherung & Wiederherstellung'], cfg_export: ['Export JSON', 'JSON exportieren'], cfg_import: ['Import JSON', 'JSON importieren'], cfg_reset: ['Reset to default fleet', 'Auf Standard-Flotte zurücksetzen'],
   cfg_incl: ['Include API credentials in export', 'API-Zugangsdaten in Export aufnehmen'], cfg_backup_hint: ['Share the exported file via SharePoint so colleagues can restore the same fleet configuration.', 'Die exportierte Datei über SharePoint teilen, damit Kollegen dieselbe Flottenkonfiguration wiederherstellen können.'],
   cfg_imp_ok: ['Configuration imported ({n} installations).', 'Konfiguration importiert ({n} Anlagen).'], cfg_imp_bad: ['This file is not a valid fleet configuration.', 'Diese Datei ist keine gültige Flottenkonfiguration.'],
-  cfg_reset_q: ['Reset all installations and settings to the sample fleet? Stored credentials are removed.', 'Alle Anlagen und Einstellungen auf die Beispiel-Flotte zurücksetzen? Gespeicherte Zugangsdaten werden entfernt.'],
+  cfg_reset_q: ['Reset all installations and settings to the defaults? Stored credentials and imported data are removed.', 'Alle Anlagen und Einstellungen auf die Standardwerte zurücksetzen? Gespeicherte Zugangsdaten und importierte Daten werden entfernt.'],
   actions: ['Actions', 'Aktionen'],
   // errors (Meldungen)
-  err_network: ['Network / CORS error — the browser could not reach the API. Configure a CORS proxy.', 'Netzwerk-/CORS-Fehler – der Browser konnte die API nicht erreichen. CORS-Proxy konfigurieren.'],
+  err_network: ['Network / CORS error — the browser could not reach the API.{d}', 'Netzwerk-/CORS-Fehler – der Browser konnte die API nicht erreichen.{d}'],
   err_auth: ['Authentication failed — check the API key / credentials. {d}', 'Authentifizierung fehlgeschlagen – API-Schlüssel / Zugangsdaten prüfen. {d}'],
   err_relay: ['The relay (proxy) refused the request: {d}', 'Der Proxy hat die Anfrage abgelehnt: {d}'],
-  err_timeout: ['The API did not respond in time.', 'Die API hat nicht rechtzeitig geantwortet.'], err_http: ['The API returned HTTP {d}.', 'Die API antwortete mit HTTP {d}.'],
+  err_timeout: ['The API did not respond in time.{d}', 'Die API hat nicht rechtzeitig geantwortet.{d}'], err_http: ['The API returned HTTP {d}.', 'Die API antwortete mit HTTP {d}.'],
   err_api: ['The API reported an error: {d}', 'Die API meldete einen Fehler: {d}'], err_parse: ['Unexpected API response format.', 'Unerwartetes Antwortformat der API.'],
   err_noref: ['No device / plant reference configured for this brand.', 'Keine Geräte-/Anlagenreferenz für diesen Hersteller hinterlegt.'], err_rate: ['API rate limit reached.', 'API-Abfragelimit erreicht.'],
-  err_nokey: ['API key fields are empty.', 'API-Schlüsselfelder sind leer.'], err_fallback: ['{b}: {e} Falling back to simulated data.', '{b}: {e} Rückfall auf simulierte Daten.'],
+  err_nokey: ['API key fields are empty.', 'API-Schlüsselfelder sind leer.'], err_fallback: ['{b}: {e} No live data for now.', '{b}: {e} Vorerst keine Live-Daten.'],
   err_chartlib: ['Chart library could not be loaded (CDN blocked?).', 'Diagrammbibliothek konnte nicht geladen werden (CDN blockiert?).'], err_img: ['Could not read this image file.', 'Diese Bilddatei konnte nicht gelesen werden.'],
   k_year: ['Yearly Yield', 'Jahresertrag'], s_ytd: ['year to date', 'laufendes Jahr'], p_year: ['Yield year (MWh)', 'Ertrag Jahr (MWh)'],
   acc_hint: ['Several accounts per manufacturer are supported — e.g. one portal login per customer or per colleague. Assign the account to each installation in the plant editor.', 'Mehrere Zugänge je Hersteller werden unterstützt – z. B. ein Portal-Login je Kunde oder Kollege. Der Zugang wird je Anlage in der Anlagenverwaltung zugewiesen.'],
@@ -477,7 +484,7 @@ const I18N = {
   photo_big: ['The photo could not be stored (browser storage full).', 'Das Foto konnte nicht gespeichert werden (Browser-Speicher voll).'],
   adv_title: ['▸ Advanced settings (usually not needed)', '▸ Erweiterte Einstellungen (meist nicht nötig)'],
   adv_hint: ['Portal user name and password are kept only as a note for you. Manufacturers do not let a web page log in with them — data access works with the key above.', 'Portal-Benutzername und -Passwort werden nur als Notiz für Sie gespeichert. Die Hersteller erlauben einer Webseite keine Anmeldung damit – der Datenzugriff läuft über den Schlüssel oben.'],
-  cfg_proxy_what: ['Why a proxy? Browsers do not allow this page to read data directly from the manufacturer portals. A proxy is a small relay service that fetches the data on the page\'s behalf and passes it on. Without one the dashboard keeps showing simulated values.', 'Wozu ein Proxy? Browser erlauben dieser Seite nicht, Daten direkt aus den Herstellerportalen zu lesen. Ein Proxy ist ein kleiner Vermittlungsdienst, der die Daten stellvertretend abholt und weiterreicht. Ohne Proxy zeigt das Dashboard weiterhin simulierte Werte.'],
+  cfg_proxy_what: ['Why a proxy? Browsers do not allow this page to read data directly from the manufacturer portals. A proxy is a small relay service that fetches the data on the page\'s behalf and passes it on. Without a working proxy no live data can be fetched (file import still works).', 'Wozu ein Proxy? Browser erlauben dieser Seite nicht, Daten direkt aus den Herstellerportalen zu lesen. Ein Proxy ist ein kleiner Vermittlungsdienst, der die Daten stellvertretend abholt und weiterreicht. Ohne funktionierenden Proxy gibt es keine Live-Daten (der Datei-Import funktioniert trotzdem).'],
   di_btn: ['Import data', 'Daten importieren'], di_title: ['Import portal export (CSV / Excel)', 'Portal-Export importieren (CSV / Excel)'],
   di_intro: ['Export a report or chart as CSV or Excel in the manufacturer portal (Fronius: Analyse / Reports, FoxESS: download button in Analysis) and load the file here. No API key and no proxy needed.', 'Im Herstellerportal einen Bericht oder ein Diagramm als CSV oder Excel exportieren (Fronius: Analyse / Reports, FoxESS: Download-Schaltfläche in der Analyse) und die Datei hier laden. Kein API-Schlüssel und kein Proxy nötig.'],
   di_pick: ['Choose file', 'Datei wählen'], di_other: ['Other file', 'Andere Datei'], di_plant: ['Installation', 'Anlage'], di_col: ['Column with PV production', 'Spalte mit PV-Erzeugung'], di_unit: ['Unit of this column', 'Einheit dieser Spalte'],
@@ -488,8 +495,32 @@ const I18N = {
   di_power_daily: ['Daily values need an energy unit (Wh, kWh or MWh).', 'Tageswerte benötigen eine Energieeinheit (Wh, kWh oder MWh).'], di_coarse: ['This file contains monthly or coarser values — please export daily or finer data.', 'Diese Datei enthält Monats- oder gröbere Werte – bitte Tageswerte oder feinere Daten exportieren.'],
   di_full: ['Browser storage is full — the imported data could not be saved.', 'Browser-Speicher voll – die importierten Daten konnten nicht gespeichert werden.'], di_xlsx: ['Excel library unavailable — please export as CSV.', 'Excel-Bibliothek nicht verfügbar – bitte als CSV exportieren.'],
   di_cov: ['Imported: {d} days, latest {b}', 'Importiert: {d} Tage, zuletzt {b}'], di_clear: ['Remove imported data', 'Importierte Daten entfernen'], di_clear_q: ['Remove all imported data of “{n}”?', 'Alle importierten Daten von „{n}“ entfernen?'],
-  di_gap: ['Days without imported data (plants with imports)', 'Tage ohne importierte Daten (Anlagen mit Import)'], di_gap_zero: ['Show as zero — measured data only', 'Als null anzeigen – nur Messdaten'], di_gap_sim: ['Fill with simulation', 'Mit Simulation auffüllen'],
-  src_file: ['Imported', 'Importiert'], badge_imp: ['IMPORTED DATA', 'IMPORTIERTE DATEN'], badge_imp_tip: ['{n} of {m} installations show imported portal data; the others are simulated.', '{n} von {m} Anlagen zeigen importierte Portaldaten; die übrigen sind simuliert.'],
+  src_file: ['Imported', 'Importiert'], badge_imp: ['IMPORTED DATA', 'IMPORTIERTE DATEN'], badge_imp_tip: ['{n} of {m} installations show real data (imported or earlier live readings); the others have none yet.', '{n} von {m} Anlagen zeigen echte Daten (importiert oder frühere Live-Werte); die übrigen haben noch keine.'],
+  demo_banner: ['Demo mode is on: the sample installations and every value marked “Simulated (demo)” are invented.', 'Demo-Modus ist an: Die Beispielanlagen und alle als „Simuliert (Demo)“ markierten Werte sind erfunden.'],
+  demo_off: ['Switch demo off', 'Demo ausschalten'], demo_on_btn: ['Show demo data', 'Demo-Daten anzeigen'], demo_on_toast: ['Demo data on — invented values are marked “Simulated (demo)”.', 'Demo-Daten an – erfundene Werte sind mit „Simuliert (Demo)“ markiert.'], demo_off_toast: ['Demo data off — only real data is shown.', 'Demo-Daten aus – nur echte Daten werden angezeigt.'],
+  cfg_demo: ['Demo data', 'Demo-Daten'], cfg_demo_off: ['Off — real data only', 'Aus – nur echte Daten'], cfg_demo_on: ['On — simulated sample fleet and values', 'An – simulierte Beispielflotte und Werte'],
+  cfg_demo_hint: ['When off, nothing invented is shown anywhere: installations without data show “–”.', 'Wenn aus, wird nirgends etwas Erfundenes angezeigt: Anlagen ohne Daten zeigen „–“.'],
+  empty_title: ['No real data yet', 'Noch keine echten Daten'], empty_txt: ['Nothing is invented here: installations without data show “–”. Three ways to bring data in:', 'Hier wird nichts erfunden: Anlagen ohne Daten zeigen „–“. Drei Wege, Daten hineinzubringen:'],
+  empty_1: ['Import a portal export', 'Portal-Export importieren'], empty_1t: ['CSV or Excel from Solar.web / FoxESS Cloud. Works today, no keys needed.', 'CSV oder Excel aus Solar.web / FoxESS Cloud. Funktioniert sofort, ohne Schlüssel.'],
+  empty_2: ['Connect a live API', 'Live-API verbinden'], empty_2t: ['Needs an API key from the manufacturer portal. Use “Test connection” to see what is missing.', 'Braucht einen API-Schlüssel aus dem Herstellerportal. „Verbindung testen“ zeigt, was fehlt.'],
+  empty_3: ['Look around with demo data', 'Mit Demo-Daten umsehen'], empty_3t: ['Shows an invented sample fleet. Clearly marked, and off again with one click.', 'Zeigt eine erfundene Beispielflotte. Deutlich markiert und mit einem Klick wieder aus.'],
+  empty_cfg: ['Open configuration', 'Konfiguration öffnen'],
+  no_curve: ['No data for this chart yet.', 'Für dieses Diagramm liegen noch keine Daten vor.'],
+  el_none: ['String voltages, phase currents, frequency and temperature are not delivered by the current data source.', 'Strangspannungen, Phasenströme, Frequenz und Temperatur liefert die aktuelle Datenquelle nicht.'],
+  s_life_imp: ['sum of imported days', 'Summe importierter Tage'], s_life_api: ['inverter counter', 'Zählerstand Wechselrichter'],
+  route_direct: ['direct (no proxy)', 'direkt (ohne Proxy)'], err_tried: [' Tried: {d}.', ' Versucht: {d}.'], tr_unreach: ['unreachable', 'nicht erreichbar'], tr_timeout: ['timeout', 'Zeitüberschreitung'],
+  dg_nokey: ['The key field is empty.', 'Das Schlüsselfeld ist leer.'], dg_noref: ['No serial number / plant ID entered.', 'Keine Seriennummer / Anlagen-ID eingetragen.'],
+  dg_route_ok: ['{r}: connection works — {id} delivers {v}.', '{r}: Verbindung funktioniert – {id} liefert {v}.'],
+  dg_direct: ['blocked by the browser. That is normal and the reason a proxy is needed.', 'vom Browser blockiert. Das ist normal und der Grund, warum es einen Proxy braucht.'],
+  dg_unreach: ['not reachable — address wrong, proxy offline, or blocked by the company network.', 'nicht erreichbar – Adresse falsch, Proxy offline oder vom Firmennetz blockiert.'],
+  dg_auth_foxess: ['the proxy works and FoxESS answered, but it rejected the API key {d}. Check: (1) the key is copied completely, (2) it was created in the same FoxESS account that owns this inverter, (3) it was not regenerated afterwards — a new key makes the old one invalid.', 'der Proxy funktioniert und FoxESS hat geantwortet, den API-Schlüssel aber abgelehnt {d}. Prüfen: (1) Schlüssel vollständig kopiert, (2) im selben FoxESS-Konto erzeugt, dem dieser Wechselrichter gehört, (3) danach nicht neu erzeugt – ein neuer Schlüssel macht den alten ungültig.'],
+  dg_auth_fronius: ['the proxy works and Fronius answered, but it rejected the access key {d}. Fronius has to activate the Solar.web Query API for your account first.', 'der Proxy funktioniert und Fronius hat geantwortet, den Zugangsschlüssel aber abgelehnt {d}. Fronius muss die Solar.web Query API für Ihr Konto zuerst freischalten.'],
+  dg_auth: ['the proxy works and {b} answered, but it rejected the key {d}.', 'der Proxy funktioniert und {b} hat geantwortet, den Schlüssel aber abgelehnt {d}.'],
+  dg_id_ok: ['{id}: found, delivers {v}.', '{id}: gefunden, liefert {v}.'],
+  w_space: ['“{f}” contains a space or line break inside the value. Keys never do — copy it again.', '„{f}“ enthält ein Leerzeichen oder einen Zeilenumbruch im Wert. Schlüssel enthalten so etwas nie – bitte neu kopieren.'],
+  w_fox_key: ['The OpenAPI key contains characters other than 0–9, a–f and “-”. FoxESS keys usually consist of only these — check for typing errors, or copy the key again.', 'Der OpenAPI-Schlüssel enthält andere Zeichen als 0–9, a–f und „-“. FoxESS-Schlüssel bestehen üblicherweise nur daraus – auf Tippfehler prüfen oder neu kopieren.'],
+  w_fox_sn: ['The entry “{v}” in the serial-number list looks like an API key, not an inverter serial number. Remove it from this list.', 'Der Eintrag „{v}“ in der Seriennummern-Liste sieht wie ein API-Schlüssel aus, nicht wie eine Wechselrichter-Seriennummer. Bitte aus der Liste entfernen.'],
+  w_fro_id: ['“{v}” is not a PV system ID (format 8-4-4-4-12 characters, as at the end of the plant\'s Solar.web address).', '„{v}“ ist keine PV-System-ID (Format 8-4-4-4-12 Zeichen, wie am Ende der Solar.web-Adresse der Anlage).'],
   ch_status: ['Plant status', 'Anlagenstatus'],
   months: ['Jan,Feb,Mar,Apr,May,Jun,Jul,Aug,Sep,Oct,Nov,Dec', 'Jan,Feb,Mär,Apr,Mai,Jun,Jul,Aug,Sep,Okt,Nov,Dez']
 };
@@ -502,7 +533,7 @@ const loc = () => state.lang === 'de' ? 'de-DE' : 'en-GB';
 const fmt = (n, d = 1) => (n == null || !isFinite(n)) ? '–' : n.toLocaleString(loc(), { minimumFractionDigits: d, maximumFractionDigits: d });
 const fmtP = kw => Math.abs(kw) >= 1000 ? [fmt(kw / 1000, 2), 'MW'] : [fmt(kw, Math.abs(kw) < 100 ? 2 : 1), 'kW'];
 const fmtE = kwh => kwh >= 1e6 ? [fmt(kwh / 1e6, 2), 'GWh'] : kwh >= 1000 ? [fmt(kwh / 1000, 2), 'MWh'] : [fmt(kwh, 1), 'kWh'];
-const fmtEur = v => v.toLocaleString(loc(), { style: 'currency', currency: 'EUR', maximumFractionDigits: v >= 1000 ? 0 : 2 });
+const fmtEur = v => v == null || !isFinite(v) ? '–' : v.toLocaleString(loc(), { style: 'currency', currency: 'EUR', maximumFractionDigits: v >= 1000 ? 0 : 2 });
 const fmtDT = ts => new Date(ts).toLocaleString(loc(), { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' });
 const fmtD = ts => new Date(ts).toLocaleDateString(loc(), { day: '2-digit', month: '2-digit', year: 'numeric' });
 const fmtT = ts => new Date(ts).toLocaleTimeString(loc(), { hour: '2-digit', minute: '2-digit' });
@@ -516,8 +547,8 @@ const BRANDS = {}, FAULTS = {}, CRED_FIELDS = {}, ADAPTERS = {}, BRAND_DEFAULTS 
 const CAT = ['#06b6d4', '#f59e0b', '#10b981', '#8b5cf6', '#ec4899', '#3b82f6', '#84cc16', '#f97316', '#14b8a6', '#a855f7', '#eab308', '#64748b', '#ef4444', '#0ea5e9'];
 const AVATAR_BG = ['linear-gradient(135deg,#10b981,#06b6d4)', 'linear-gradient(135deg,#f59e0b,#ef4444)', 'linear-gradient(135deg,#8b5cf6,#ec4899)', 'linear-gradient(135deg,#3b82f6,#22d3ee)', 'linear-gradient(135deg,#64748b,#0f172a)', 'linear-gradient(135deg,#84cc16,#10b981)'];
 const ROLES = ['asset_manager', 'om_engineer', 'customer_viewer', 'admin'];
-const STATUSES = ['online', 'warning', 'offline'];
-const ST_TONE = { online: 'em', warning: 'am', offline: 'rd' }, SEV_TONE = { info: 'cy', warning: 'am', critical: 'rd' };
+const STATUSES = ['online', 'warning', 'offline'], STATUS_VIEW = [...STATUSES, 'nodata'];
+const ST_TONE = { online: 'em', warning: 'am', offline: 'rd', nodata: 'mu' }, SEV_TONE = { info: 'cy', warning: 'am', critical: 'rd' };
 
 
 const FRONIUS_SAMPLE_UUID = '19f744b2-3c3b-4eda-b737-5a0a75a3ce49';
@@ -543,9 +574,12 @@ function defaultPlants() {
     P('P-012', 'Autohaus Lindner – Showroom', 'Autohaus Lindner KG', 'Hamburg-Altona, DE', 53.55, 78.4, 'fronius', 'Tauro 50-3-D + Symo 20.0', 0, 'online', '2021-07-27'),
     P('P-013', 'Autohaus Lindner – Werkstatt', 'Autohaus Lindner KG', 'Lübeck, DE', 53.87, 45, 'sma', 'Sunny Tripower CORE1 50', 0, 'online', '2021-11-15'),
     P('P-014', 'EFH Familie Schneider', 'Familie Schneider (privat)', 'Leipzig, DE', 51.34, 11.2, 'solax', 'X3-Hybrid-10.0 G4', 11.6, 'online', '2023-05-30')
-  ];
+  ].map(p => ({ ...p, demo: !['P-001', 'P-009'].includes(p.id) })); // all but the two real plants are invented and only shown in demo mode
 }
-const defaultEngine = () => ({ mode: 'auto', proxy: '', fillGaps: '', poll: 300, feedIn: 0.082, selfPrice: 0.27, co2: 0.38 });
+/** Names of invented sample plants, including those of earlier versions — used to mark them as demo in stored configurations. */
+const SAMPLE_NAMES = new Set([...defaultPlants().filter(p => p.demo).map(p => p.name), 'Logistikhalle Berlin-Adlershof', 'Wohnquartier Potsdam – Haus A']);
+const PROXY_DEFAULT = 'https://cors-proxy.moises-a-romero.workers.dev/?url=';
+const defaultEngine = () => ({ mode: 'auto', proxy: PROXY_DEFAULT, demo: '', mig: 2, poll: 300, feedIn: 0.082, selfPrice: 0.27, co2: 0.38 });
 const defaultUsers = () => ([
   { id: 'u1', name: 'Katrin Vogel', role: 'asset_manager', avatar: 0, img: '' },
   { id: 'u2', name: 'Jonas Becker', role: 'om_engineer', avatar: 3, img: '' },
@@ -567,12 +601,20 @@ const state = {
   selCustomer: '', selPlant: '', timeframe: 'rt', anchor: Date.now(), stackMode: 'brand', photos: Store.get('photos', {}), meas: Store.get('meas', {}), imp: null,
   filters: { q: '', customer: '', brand: '', status: '' },
   logF: { q: '', sev: '', customer: '', brand: '', ack: '' },
-  credStatus: {}, menuOpen: false, unlocked: false
+  credStatus: {}, diag: {}, menuOpen: false, unlocked: false
 };
 const CFG_PWD_DEFAULT = 'e746612653aa9e6200626a9a2a5ddc8d'; // salted MD5 of the default configuration password
 const pwdHash = v => md5('sfd:' + v);
 if (!Array.isArray(state.cfg.plants) || !state.cfg.plants.length) state.cfg.plants = defaultPlants();
-const plants = () => state.cfg.plants;
+state.cfg.plants.forEach(p => { if (typeof p.demo !== 'boolean') p.demo = SAMPLE_NAMES.has(String(p.name)); }); // older configurations: mark invented sample plants
+if ((+Store.get('engine', {}).mig || 0) < 2) { // once: add the Cloudflare relay as first proxy, drop the removed "fill gaps with simulation" option
+  const e = state.cfg.engine, old = String(e.proxy || '').trim();
+  if (!old.includes('cors-proxy.moises-a-romero.workers.dev')) e.proxy = [PROXY_DEFAULT, old].filter(Boolean).join('\n');
+  delete e.fillGaps; e.mig = 2; Store.set('engine', e);
+}
+const demoOn = () => !!state.cfg.engine.demo;
+/** Installations shown: invented sample plants only in demo mode. */
+const plants = () => state.cfg.plants.filter(p => !p.demo || demoOn());
 const plantById = id => plants().find(p => p.id === id);
 const customers = () => uniq(plants().map(p => p.customer)).sort((a, b) => a.localeCompare(b));
 const me = () => state.users.find(u => u.id === state.activeUser) || state.users[0];
@@ -588,6 +630,7 @@ const smooth = (a, b, x) => { const v = clamp((x - a) / (b - a), 0, 1); return v
 const bump = (x, c, w) => Math.exp(-((x - c) * (x - c)) / (2 * w * w));
 const seedOf = p => hash((p.seedId || p.id) + '|' + p.brand);
 
+/** Demo-mode simulation. Used only for plants whose data source is 'sim' (demo switched on, no real data). */
 const Sim = {
   arr: new Map(), tot: new Map(), ann: new Map(),
   reset() { this.arr.clear(); this.tot.clear(); this.ann.clear(); Metrics.cache.clear(); Log.cache = null; },
@@ -606,15 +649,6 @@ const Sim = {
     const cap = +p.battery || 0, pLim = cap / 2, comm = p.commissioned ? new Date(p.commissioned + 'T00:00').getTime() || 0 : 0;
     let soc = cap ? 0.2 + 0.25 * rnd(seed, dk, 5) : 0;
     d = { pv: new Float32Array(96), load: new Float32Array(96), batt: new Float32Array(96), grid: new Float32Array(96), soc: new Float32Array(96), irr: new Float32Array(96) };
-    // Imported portal data (see Meas) replaces the simulated PV curve: 15-minute values directly, daily totals by scaling the simulated day shape.
-    let mPv = null; const ms = state.meas[p.id];
-    if (ms) {
-      const sl = ms.s[dk], de = ms.d[dk];
-      if (sl) mPv = sl;
-      else if (de != null) { const ref = this.day({ ...p, id: p.id + '#sim', seedId: p.seedId || p.id, status: 'online', commissioned: '' }, dk); let se = 0; for (let i = 0; i < 96; i++) se += ref.pv[i]; mPv = Array.from(ref.pv, x => se > 0 ? x * de / (se * 0.25) : 0); }
-      else if (!state.cfg.engine.fillGaps) mPv = new Array(96).fill(0);
-      d.meas = sl || de != null ? 1 : 0;
-    }
     for (let i = 0; i < 96; i++) {
       const h = (i + 0.5) / 4, hk = Math.floor(h), ts = t0 + i * SLOT;
       const sinEl = Math.sin(phi) * Math.sin(decl) + Math.cos(phi) * Math.cos(decl) * Math.cos((h - noon) * 15 * RAD);
@@ -623,7 +657,7 @@ const Sim = {
       const g = clear * clamp(cb + n * 0.55 * (1 - Math.abs(cb - 0.6)), 0.06, 1);
       let der = ts < comm ? 0 : 1; // no generation before commissioning
       if (der && p.status !== 'online' && ts >= (p.statusSince || 0)) der = p.status === 'offline' ? 0 : 0.66;
-      const pv = mPv ? +mPv[i] || 0 : p.kwp * g * prBase * (1 - 0.05 * g) * der;
+      const pv = p.kwp * g * prBase * (1 - 0.05 * g) * der;
       const jit = 0.88 + 0.24 * rnd(seed, dk, 200 + i);
       const load = p.meter === false ? 0 : resid // without a smart meter consumption is unknown → treated as full feed-in
         ? p.kwp * (0.035 + 0.10 * bump(h, 7.3, 1.2) + 0.17 * bump(h, 19.2, 2)) * loadF * jit
@@ -676,23 +710,51 @@ const errText = e => t('err_' + (e && e.kind && I18N['err_' + e.kind] ? e.kind :
 const splitIds = s => String(s || '').split(/[\s,;]+/).map(x => x.trim()).filter(Boolean);
 const num = v => { const n = parseFloat(v); return isFinite(n) ? n : undefined; };
 
+/** Proxy lines from the configuration (one per line), plus the Netlify relay when the page itself runs on Netlify. */
+function proxyList() {
+  const l = String(state.cfg.engine.proxy || '').split(/\r?\n/).map(x => x.trim()).filter(Boolean);
+  if (/\.netlify\.app$/i.test(location.hostname) && !l.some(x => x.startsWith('/proxy'))) l.push('/proxy?url=');
+  return uniq(l);
+}
+/** Request address for one proxy line. Understands {url} / {rawurl}, …?url= / …= / …?, a bare host (→ /?url=) and path-style relays ending in "/". */
+function viaProxy(proxy, url) {
+  if (proxy.includes('{url}')) return proxy.replace('{url}', encodeURIComponent(url));
+  if (proxy.includes('{rawurl}')) return proxy.replace('{rawurl}', url);
+  if (/[=?]$/.test(proxy)) return proxy + encodeURIComponent(url);
+  if (/^https?:\/\/[^/?#]+\/?$/i.test(proxy)) return proxy.replace(/\/?$/, '/?url=') + encodeURIComponent(url);
+  if (proxy.endsWith('/')) return proxy + url;
+  return proxy + encodeURIComponent(url);
+}
+const routeName = r => !r ? t('route_direct') : r.startsWith('/') ? r.split('?')[0] : (() => { try { return new URL(r.replace(/\{(raw)?url\}/g, '')).host; } catch (e) { return r.slice(0, 40); } })();
+const RELAY_DOWN = [502, 503, 504, 520, 521, 522, 523, 524, 525, 526, 530];
 const Http = {
-  /** fetch() with timeout, optional CORS proxy routing and normalised errors. */
+  good: {},     // API host → proxy line that worked last time (tried first next time)
+  force: null,  // connection check: use exactly this route ('' = direct)
+  /** fetch() with timeout and proxy fallback: each proxy in turn, then a direct request. Errors are normalised to ApiError. */
   async json(url, { method = 'GET', headers = {}, body, timeout = 12000 } = {}) {
-    const proxy = (state.cfg.engine.proxy || '').trim();
-    const target = proxy ? (proxy.includes('{url}') ? proxy.replace('{url}', encodeURIComponent(url)) : proxy + encodeURIComponent(url)) : url;
-    const ctl = new AbortController(), timer = setTimeout(() => ctl.abort(), timeout);
-    let res;
-    try { res = await fetch(target, { method, headers, body, signal: ctl.signal, mode: 'cors', credentials: 'omit', cache: 'no-store' }); }
-    catch (e) { throw new ApiError(e.name === 'AbortError' ? 'timeout' : 'network'); }
-    finally { clearTimeout(timer); }
-    if (res.status === 401 || res.status === 403) { // tell a refusal by our own relay apart from one by the manufacturer
-      const j = await res.json().catch(() => null);
-      throw j && typeof j.error === 'string' ? new ApiError('relay', j.error) : new ApiError('auth', `(HTTP ${res.status})`);
+    const host = new URL(url).host;
+    let routes = this.force != null ? [this.force] : [...proxyList(), ''];
+    if (this.force == null && routes.includes(this.good[host])) routes = [this.good[host], ...routes.filter(r => r !== this.good[host])];
+    const tried = []; let err = null;
+    for (const r of routes) {
+      const ctl = new AbortController(), timer = setTimeout(() => ctl.abort(), timeout); let res;
+      try { res = await fetch(r ? viaProxy(r, url) : url, { method, headers, body, signal: ctl.signal, mode: 'cors', credentials: 'omit', cache: 'no-store' }); }
+      catch (e) { const to = e.name === 'AbortError'; err = new ApiError(to ? 'timeout' : 'network'); tried.push(`${routeName(r)} (${t(to ? 'tr_timeout' : 'tr_unreach')})`); continue; }
+      finally { clearTimeout(timer); }
+      const txt = await res.text().catch(() => ''); let j; try { j = txt ? JSON.parse(txt) : null; } catch (e) { j = undefined; }
+      // the relay itself failed or refused (not the manufacturer): try the next route
+      const relayMsg = r && res.status >= 400 && j && typeof j.error === 'string' && Object.keys(j).length === 1 ? j.error : null;
+      if (relayMsg || (r && RELAY_DOWN.includes(res.status))) { err = new ApiError('relay', `${routeName(r)}: HTTP ${res.status}${relayMsg ? ' – ' + relayMsg : ''}`); tried.push(`${routeName(r)} (HTTP ${res.status})`); continue; }
+      this.good[host] = r;
+      if (res.status === 401 || res.status === 403) throw new ApiError('auth', `(HTTP ${res.status})`);
+      if (res.status === 429) throw new ApiError('rate');
+      if (!res.ok) throw new ApiError('http', res.status);
+      if (j == null) throw new ApiError('parse');
+      return j;
     }
-    if (res.status === 429) throw new ApiError('rate');
-    if (!res.ok) throw new ApiError('http', res.status);
-    try { return await res.json(); } catch (e) { throw new ApiError('parse'); }
+    err = err || new ApiError('network');
+    if (err.kind !== 'relay' && tried.length > 1) err.detail = t('err_tried', { d: tried.join(', ') });
+    throw err;
   }
 };
 
@@ -901,7 +963,10 @@ const accountFor = p => accounts().find(a => a.id === p.accountId && a.brand ===
 
 /** Live engine: polls every eligible plant, caches the last good values, and falls back to simulation on any error. */
 const Live = {
-  data: Store.get('liveCache', {}), reported: {}, busy: false, last: 0,
+  data: Store.get('liveCache', {}), hist: Store.get('liveHist', {}), reported: {}, busy: false, last: 0,
+  hasHist(p) { return !!(this.hist[p.id] && this.hist[p.id].length); },
+  /** Daily energy counter of a past day as last reported by the API (kWh), or null. */
+  dayEnergy(p, dk) { let e = null; for (const x of this.hist[p.id] || []) if (x.eToday != null && dkOf(x.ts) === dk) e = Math.max(e || 0, x.eToday); return e; },
   eligible() {
     if (state.cfg.engine.mode === 'sim') return [];
     return plants().filter(p => { const a = ADAPTERS[p.brand], c = accountFor(p); return a && c && a.isConfigured(c) && a.ref(p, c); });
@@ -924,7 +989,8 @@ const Live = {
         const v = await a.fetchLive(a.ref(p, c), cleanAcc(c)); const clean = {};
         for (const k of ['pv', 'load', 'grid', 'batt', 'soc', 'eToday', 'eTotal']) if (num(v[k]) != null) clean[k] = num(v[k]);
         if (clean.pv == null) throw new ApiError('parse');
-        this.data[p.id] = { ts: Date.now(), v: clean }; delete this.reported[c.id]; state.credStatus[c.id] = { ok: true }; ok++;
+        const ts = Date.now(); this.data[p.id] = { ts, v: clean }; delete this.reported[c.id]; state.credStatus[c.id] = { ok: true }; ok++;
+        this.hist[p.id] = [...(this.hist[p.id] || []), { ts, ...clean }].filter(x => x.ts > ts - 3 * DAY).slice(-1200); // real readings for the charts
       } catch (e) {
         fail++; const kind = e.kind || 'network';
         state.credStatus[c.id] = { ok: false, kind, detail: e.detail };
@@ -935,12 +1001,58 @@ const Live = {
         }
       }
     }));
-    for (const id in this.data) if (!plantById(id)) delete this.data[id];
-    Store.set('liveCache', this.data); Metrics.cache.clear(); this.busy = false;
+    for (const id in this.data) if (!state.cfg.plants.some(p => p.id === id)) delete this.data[id];
+    for (const id in this.hist) if (!state.cfg.plants.some(p => p.id === id)) delete this.hist[id];
+    Store.set('liveCache', this.data); Store.set('liveHist', this.hist); Metrics.cache.clear(); this.busy = false;
     if (manual) toast(list.length ? t('cfg_poll_res', { ok, fail }) : t('cfg_poll_none'), list.length && !fail ? 'ok' : list.length ? 'warn' : 'info');
     return { ok, fail, n: list.length };
   }
 };
+
+/* =====================================================================================
+   6b. DATA SOURCES — real data only; the simulation is used solely in demo mode
+   ===================================================================================== */
+/** Where a plant's figures come from: live / cached (API), file (import), hist (earlier API readings), sim (demo mode) or none. */
+function srcOf(p) {
+  const l = Live.get(p); if (l) return l.source;
+  if (Meas.has(p)) return 'file';
+  if (Live.hasHist(p)) return 'hist';
+  return demoOn() ? 'sim' : 'none';
+}
+const isSim = p => srcOf(p) === 'sim';
+const statusOf = p => srcOf(p) === 'none' ? 'nodata' : p.status;
+const blank = () => ({ e: null, exp: null, imp: null, load: null, h: null, n: 0 });
+const nsum = (arr, f = x => x) => { let s = null; for (const x of arr) { const v = f(x); if (v != null && isFinite(v)) s = (s || 0) + v; } return s; };
+const dv = (a, b) => a == null || !b ? null : a / b;
+const Real = {
+  /** Energy of one day in kWh ({e, exp, imp, load}; unknown parts null), or null when nothing is known for that day. */
+  day(p, dk, now = Date.now()) {
+    let e = null;
+    if (dk === dkOf(now)) { const l = Live.get(p); if (l && l.v.eToday != null) e = l.v.eToday; }
+    if (e == null) { const m = state.meas[p.id]; if (m && m.d[dk] != null) e = m.d[dk]; }
+    if (e == null) e = Live.dayEnergy(p, dk);
+    return e == null ? null : { e, exp: p.meter === false ? e : null, imp: null, load: null };
+  },
+  /** Sum of days a..z (inclusive); fields stay null where any contributing day lacks them. */
+  range(p, a, z, now = Date.now()) {
+    const o = { e: 0, exp: 0, imp: 0, load: 0, h: null, n: 0 }, unk = {};
+    for (let d = a; d <= z; d++) { const x = this.day(p, d, now); if (!x) continue; o.n++; o.e += x.e; for (const k of ['exp', 'imp', 'load']) { if (x[k] == null) unk[k] = 1; else o[k] += x[k]; } }
+    if (!o.n) return blank(); for (const k in unk) o[k] = null; return o;
+  },
+  /** 15-minute power curve of a day from an import or from earlier live readings: arrays with null where nothing is known. */
+  curve(p, dk) {
+    const m = state.meas[p.id], sl = m && m.s[dk], pts = (Live.hist[p.id] || []).filter(x => dkOf(x.ts) === dk);
+    if (!sl && !pts.length) return null;
+    const K = ['pv', 'load', 'grid', 'batt', 'soc'], o = {}, n = {}; K.forEach(k => { o[k] = new Array(96).fill(null); n[k] = new Array(96).fill(0); });
+    for (const x of pts) { const i = clamp(Math.floor((x.ts - dkStart(dk)) / SLOT), 0, 95); for (const k of K) if (x[k] != null && !(sl && k === 'pv')) { o[k][i] = (o[k][i] || 0) + x[k]; n[k][i]++; } }
+    for (const k of K) for (let i = 0; i < 96; i++) if (n[k][i]) o[k][i] /= n[k][i];
+    if (sl) sl.forEach((v, i) => o.pv[i] = v);
+    if (p.meter === false) { o.load.fill(null); o.grid.fill(null); }
+    return o;
+  }
+};
+/** Energy of a day for any plant (simulated in demo mode, otherwise real or null). */
+const dayE = (p, dk, now = Date.now()) => dk === dkOf(now) ? Metrics.plant(p, now).today : isSim(p) ? Sim.total(p, dk) : Real.day(p, dk, now);
 
 /* =====================================================================================
    7. METRICS  (live values merged over the simulation, aggregation, electrical parameters)
@@ -949,7 +1061,7 @@ const Metrics = {
   cache: new Map(),
   /** Current snapshot of a plant incl. data source. */
   snap(p, now) {
-    const s = Sim.at(p, now), l = Live.get(p); s.source = Meas.has(p) ? 'file' : 'sim';
+    const s = Sim.at(p, now), l = Live.get(p); s.source = 'sim';
     if (l) {
       const v = l.v; s.source = l.source; s.pv = v.pv;
       if (v.batt != null) s.batt = v.batt; if (v.soc != null) s.soc = v.soc;
@@ -964,6 +1076,28 @@ const Metrics = {
   /** All per-plant figures (cached for 4 s). */
   plant(p, now = Date.now()) {
     const c = this.cache.get(p.id); if (c && now - c.now < 4000) return c;
+    const m = isSim(p) ? this.simPlant(p, now) : this.realPlant(p, now);
+    this.cache.set(p.id, m); return m;
+  },
+  /** Figures from real data only; anything unknown stays null and is shown as “–”. */
+  realPlant(p, now) {
+    const dk = dkOf(now), l = Live.get(p), v = l ? l.v : null, nm = p.meter === false;
+    const snap = { pv: v ? v.pv : null, load: null, grid: null, batt: v && v.batt != null ? v.batt : null, soc: v && v.soc != null ? v.soc : null, irr: null, source: srcOf(p) };
+    if (v && !nm) {
+      snap.load = v.load != null ? v.load : null; snap.grid = v.grid != null ? v.grid : null;
+      if (snap.load == null && snap.grid != null) snap.load = Math.max(0, v.pv - snap.grid - (snap.batt || 0));
+      else if (snap.grid == null && snap.load != null) snap.grid = v.pv - snap.load - (snap.batt || 0);
+    }
+    const y0 = dkOf(new Date(new Date(now).getFullYear(), 0, 1, 12).getTime()), today = Real.day(p, dk, now) || blank();
+    const month = Real.range(p, dk - new Date(now).getDate() + 1, dk, now), year = Real.range(p, y0, dk, now);
+    let life = v && v.eTotal != null ? v.eTotal : null, lifeSrc = life != null ? 'api' : null;
+    if (life == null && Meas.has(p)) { life = Real.range(p, Math.min(dk, ...Object.keys(state.meas[p.id].d).map(Number)), dk, now).e; lifeSrc = 'imp'; }
+    const eng = state.cfg.engine, rev = o => o.e == null ? null : o.exp != null ? o.exp * eng.feedIn + Math.max(0, o.e - o.exp) * eng.selfPrice : o.e * eng.feedIn;
+    return { now, p, snap, today, month, year, life, lifeSrc, spec: dv(today.e, p.kwp), pr: null, revToday: rev(today), revMonth: rev(month),
+      selfRate: !nm && today.e > 0 && today.exp != null ? (today.e - today.exp) / today.e : null, autarky: null };
+  },
+  /** Demo mode: simulated figures. */
+  simPlant(p, now) {
     const dk = dkOf(now), t0 = dkStart(dk), snap = this.snap(p, now), today = Sim.partial(p, dk, (now - t0) / DAY);
     if (snap.eToday != null) { const k = today.e > 0 ? snap.eToday / today.e : 1; today.exp *= k; today.e = snap.eToday; }
     const month = { ...today }, dom = new Date(now).getDate();
@@ -974,17 +1108,17 @@ const Metrics = {
     let life = snap.eTotal;
     if (life == null) { if (years < 1) { life = year.e; for (let d = dkOf(cts); d < y0; d++) life += Sim.total(p, d).e; } else life = Sim.annual(p) * years * 0.985; }
     const eng = state.cfg.engine, rev = o => o.exp * eng.feedIn + Math.max(0, o.e - o.exp) * eng.selfPrice;
-    const m = { now, p, snap, today, month, year, life, spec: today.e / p.kwp, pr: month.h > 0 && !Meas.has(p) ? month.e / (p.kwp * month.h) : null, // no PR for imported data: irradiation is not measured
+    return { now, p, snap, today, month, year, life, lifeSrc: 'sim', spec: today.e / p.kwp, pr: month.h > 0 ? month.e / (p.kwp * month.h) : null,
       revToday: rev(today), revMonth: rev(month), selfRate: p.meter !== false && today.e > 0 ? (today.e - today.exp) / today.e : null, autarky: today.load > 0 ? clamp(1 - today.imp / today.load, 0, 1) : null };
-    this.cache.set(p.id, m); return m;
   },
   /** Aggregate a set of plants into cumulative KPIs. */
   agg(list, now = Date.now()) {
     const ms = list.map(p => this.plant(p, now)), ev = Log.all(now).filter(e => e.plantId && list.some(p => p.id === e.plantId) && !e.ack && e.sev !== 'info');
-    const kwp = sum(list, p => p.kwp), eM = sum(ms, m => m.month.e), ref = sum(ms, m => m.p.kwp * m.month.h);
-    return { ms, n: list.length, kwp, pw: sum(ms, m => m.snap.pv), eToday: sum(ms, m => m.today.e), eMonth: eM, eYear: sum(ms, m => m.year.e), eLife: sum(ms, m => m.life),
-      pr: ref > 0 ? eM / ref : null, revToday: sum(ms, m => m.revToday), revMonth: sum(ms, m => m.revMonth),
-      co2Life: sum(ms, m => m.life) * state.cfg.engine.co2 / 1000, co2Today: sum(ms, m => m.today.e) * state.cfg.engine.co2,
+    const kwp = sum(list, p => p.kwp), wp = ms.filter(m => m.pr != null), ref = sum(wp, m => m.p.kwp * m.month.h), eLife = nsum(ms, m => m.life), eToday = nsum(ms, m => m.today.e);
+    return { ms, n: list.length, kwp, kwpLive: sum(ms.filter(m => m.snap.pv != null), m => m.p.kwp), kwpToday: sum(ms.filter(m => m.today.e != null), m => m.p.kwp),
+      pw: nsum(ms, m => m.snap.pv), eToday, eMonth: nsum(ms, m => m.month.e), eYear: nsum(ms, m => m.year.e), eLife,
+      pr: ref > 0 ? sum(wp, m => m.month.e) / ref : null, revToday: nsum(ms, m => m.revToday), revMonth: nsum(ms, m => m.revMonth),
+      co2Life: eLife == null ? null : eLife * state.cfg.engine.co2 / 1000, co2Today: eToday == null ? null : eToday * state.cfg.engine.co2,
       crit: ev.filter(e => e.sev === 'critical').length, warn: ev.filter(e => e.sev === 'warning').length };
   },
   /** Derived electrical parameters for the deep-dive view. */
@@ -1018,8 +1152,8 @@ const Log = {
     for (const p of plants()) {
       const seed = seedOf(p), cat = FAULTS[p.brand] || [];
       if (!cat.length) continue;
-      // sample events are generated only for purely simulated plants — never for plants showing imported or live data
-      for (let o = 0; o < 21 && !Meas.has(p) && !Live.get(p); o++) {
+      if (!isSim(p)) continue; // invented sample events exist only in demo mode, and never for plants with real data
+      for (let o = 0; o < 21; o++) {
         const d = dkNow - o; if (rnd(seed, d, 50) > 0.16) continue;
         const ts = dkStart(d) + (7 + rnd(seed, d, 51) * 10) * 36e5; if (ts > now) continue;
         const r = rnd(seed, d, 52), sev = r < 0.45 ? 'info' : r < 0.88 ? 'warning' : 'critical', pool = cat.filter(f => f[1] === sev);
@@ -1143,9 +1277,9 @@ const avatar = (u, cls = '') => /^data:image\//.test(u.img || '')
   : `<span class="avatar ${cls}" style="background:${AVATAR_BG[u.avatar % AVATAR_BG.length]}">${esc(initials(u.name))}</span>`;
 const opts = (list, sel) => list.map(([v, l]) => `<option value="${esc(v)}"${String(v) === String(sel) ? ' selected' : ''}>${esc(l)}</option>`).join('');
 const brandChip = b => `<span class="brandchip"><i style="background:${BRANDS[b].color}"></i>${BRANDS[b].name}</span>`;
-const statusChip = s => `<span class="chip b-${ST_TONE[s]}"><span class="dot${s !== 'online' ? ' pulse' : ''}"></span>${t('st_' + s)}</span>`;
+const statusChip = s => `<span class="chip b-${ST_TONE[s]}"><span class="dot${s === 'warning' || s === 'offline' ? ' pulse' : ''}"></span>${t('st_' + s)}</span>`;
 const sevChip = s => `<span class="chip b-${SEV_TONE[s]}">${s === 'critical' ? '<span class="dot pulse"></span>' : ''}${t('sev_' + s)}</span>`;
-const srcChip = s => `<span class="chip ${s === 'live' ? 'b-em' : s === 'cached' ? 'b-cy' : s === 'file' ? 'b-vi' : 'b-mu'}">${t('src_' + s)}</span>`;
+const srcChip = s => `<span class="chip ${s === 'live' ? 'b-em' : s === 'cached' || s === 'hist' ? 'b-cy' : s === 'file' ? 'b-vi' : s === 'sim' ? 'b-am' : 'b-mu'}">${t('src_' + s)}</span>`;
 const setPath = (o, path, v) => { const k = path.split('.'); const last = k.pop(); k.reduce((a, x) => a[x], o)[last] = v; };
 const setTxt = (sel, v) => { const el = $(sel); if (el && el.textContent !== String(v)) el.textContent = v; };
 const rgba = (hex, a) => { const n = parseInt(hex.slice(1), 16); return `rgba(${n >> 16},${(n >> 8) & 255},${n & 255},${a})`; };
@@ -1155,8 +1289,8 @@ function kpiFleet(a, plantLabel) {
   const [pw, pu] = fmtP(a.pw), [et, eu] = fmtE(a.eToday), [em, mu] = fmtE(a.eMonth), [ey, yu] = fmtE(a.eYear), [el, lu] = fmtE(a.eLife), n = a.crit + a.warn;
   return [
     { k: 'cap', ico: 'layers', tone: 'cy', lbl: t('k_capacity'), val: fmt(a.kwp, 1), unit: 'kWp', sub: t('s_plants', { n: a.n, c: uniq(a.ms.map(m => m.p.customer)).length }) },
-    { k: 'pw', ico: 'zap', tone: 'am', lbl: t(plantLabel ? 'k_power_p' : 'k_power'), val: pw, unit: pu, sub: t('s_util', { p: fmt(a.kwp ? a.pw / a.kwp * 100 : 0, 0) }) },
-    { k: 'today', ico: 'sun', tone: 'am', lbl: t('k_today'), val: et, unit: eu, sub: `${fmt(a.kwp ? a.eToday / a.kwp : 0, 2)} kWh/kWp` },
+    { k: 'pw', ico: 'zap', tone: 'am', lbl: t(plantLabel ? 'k_power_p' : 'k_power'), val: pw, unit: pu, sub: t('s_util', { p: fmt(dv(a.pw, a.kwpLive) == null ? null : dv(a.pw, a.kwpLive) * 100, 0) }) },
+    { k: 'today', ico: 'sun', tone: 'am', lbl: t('k_today'), val: et, unit: eu, sub: `${fmt(dv(a.eToday, a.kwpToday), 2)} kWh/kWp` },
     { k: 'month', ico: 'calendar-days', tone: 'cy', lbl: t('k_month'), val: em, unit: mu, sub: t('s_month_to_date') },
     { k: 'year', ico: 'calendar-range', tone: 'cy', lbl: t('k_year'), val: ey, unit: yu, sub: t('s_ytd') },
     { k: 'life', ico: 'trending-up', tone: 'vi', lbl: t('k_life'), val: el, unit: lu, sub: t('s_since') },
@@ -1169,12 +1303,12 @@ function kpiFleet(a, plantLabel) {
 function kpiPlant(m) {
   const [pw, pu] = fmtP(m.snap.pv), [et, eu] = fmtE(m.today.e), [em, mu] = fmtE(m.month.e), [ey, yu] = fmtE(m.year.e), [el, lu] = fmtE(m.life), pct = v => v == null ? '–' : fmt(v * 100, 0);
   return [
-    { k: 'pw', ico: 'zap', tone: 'am', lbl: t('k_power_p'), val: pw, unit: pu, sub: t('s_util', { p: fmt(m.snap.pv / m.p.kwp * 100, 0) }) },
+    { k: 'pw', ico: 'zap', tone: 'am', lbl: t('k_power_p'), val: pw, unit: pu, sub: t('s_util', { p: fmt(dv(m.snap.pv, m.p.kwp) == null ? null : m.snap.pv / m.p.kwp * 100, 0) }) },
     { k: 'today', ico: 'sun', tone: 'am', lbl: t('k_today'), val: et, unit: eu, sub: t('s_today_v', { v: fmtEur(m.revToday) }) },
     { k: 'spec', ico: 'bar-chart-3', tone: 'cy', lbl: t('k_spec'), val: fmt(m.spec, 2), unit: 'kWh/kWp', sub: t('s_spec_today') },
     { k: 'month', ico: 'calendar-days', tone: 'cy', lbl: t('k_month'), val: em, unit: mu, sub: `${t('s_month_to_date')} · ${fmtEur(m.revMonth)}` },
     { k: 'year', ico: 'calendar-range', tone: 'cy', lbl: t('k_year'), val: ey, unit: yu, sub: t('s_ytd') },
-    { k: 'life', ico: 'trending-up', tone: 'vi', lbl: t('k_life'), val: el, unit: lu, sub: t('s_since') },
+    { k: 'life', ico: 'trending-up', tone: 'vi', lbl: t('k_life'), val: el, unit: lu, sub: t(m.lifeSrc === 'imp' ? 's_life_imp' : m.lifeSrc === 'api' ? 's_life_api' : 's_since') },
     { k: 'pr', ico: 'gauge', tone: 'em', lbl: t('k_pr'), val: m.pr == null ? '–' : fmt(m.pr * 100, 1), unit: '%', sub: t('s_mtd') },
     { k: 'self', ico: 'home', tone: 'em', lbl: t('k_self'), val: pct(m.selfRate), unit: '%', sub: t('s_of_yield') },
     { k: 'aut', ico: 'shield-check', tone: 'em', lbl: t('k_aut'), val: pct(m.autarky), unit: '%', sub: t('s_of_load') }
@@ -1208,10 +1342,13 @@ function baseOpts(light, o = {}) {
     scales: { x: { ...ax(o.x, o.stacked), ...(o.horizontal ? {} : { grid: { display: false } }) }, y: { ...ax(o.y, o.stacked), ...(o.horizontal ? { grid: { display: false } } : {}) } }
   };
 }
+/** Draw a chart; a null config (no data) or a missing chart library shows a message over the empty canvas instead. */
 function mkChart(id, cfg) {
   const cv = document.getElementById(id); if (!cv) return;
   if (Charts[id]) { Charts[id].destroy(); delete Charts[id]; }
-  if (!window.Chart) { cv.parentElement.innerHTML = `<div class="chartmsg">${t('err_chartlib')}</div>`; return; }
+  let msg = cv.parentElement.querySelector('.chartmsg');
+  if (!window.Chart || !cfg) { if (!msg) { msg = document.createElement('div'); msg.className = 'chartmsg'; cv.parentElement.appendChild(msg); } msg.textContent = t(window.Chart ? 'no_curve' : 'err_chartlib'); return; }
+  if (msg) msg.remove();
   Charts[id] = new Chart(cv, cfg);
 }
 const killCharts = () => { for (const k in Charts) { Charts[k].destroy(); delete Charts[k]; } };
@@ -1220,32 +1357,37 @@ const killCharts = () => { for (const k in Charts) { Charts[k].destroy(); delete
 function cfgStack(list, mode, light, o = {}) {
   const now = Date.now(), dk = dkOf(now), t0 = dkStart(dk), cur = Math.min(95, Math.floor((now - t0) / SLOT)), groups = new Map();
   list.forEach(p => {
+    const d = isSim(p) ? Sim.day(p, dk) : Real.curve(p, dk); if (!d) return;
     const k = mode === 'brand' ? p.brand : mode === 'customer' ? p.customer : p.id;
     if (!groups.has(k)) groups.set(k, { label: mode === 'brand' ? BRANDS[p.brand].name : mode === 'customer' ? p.customer : p.name, color: mode === 'brand' ? BRANDS[p.brand].color : CAT[groups.size % CAT.length], data: new Array(96).fill(null) });
-    const g = groups.get(k), d = Sim.day(p, dk); for (let i = 0; i <= cur; i++) g.data[i] = (g.data[i] || 0) + d.pv[i];
+    const g = groups.get(k); for (let i = 0; i <= cur; i++) if (d.pv[i] != null) g.data[i] = (g.data[i] || 0) + d.pv[i];
   });
+  if (!groups.size) return null;
   return { type: 'line', data: { labels: Array.from({ length: 96 }, (_, i) => hhmm(t0 + i * SLOT)),
     datasets: [...groups.values()].map((g, i) => ({ label: g.label, data: g.data.map(v => v == null ? null : +v.toFixed(2)), borderColor: g.color, backgroundColor: rgba(g.color, light ? 0.55 : 0.4), borderWidth: 1.5, fill: i ? '-1' : 'origin', pointRadius: 0, pointHoverRadius: 4, tension: 0.35 })) },
     options: baseOpts(light, { stacked: true, x: t('ax_time'), y: t('ax_power'), unit: 'kW', xTicks: 13, ...o }) };
 }
 /** Specific-yield ranking; falls back to yesterday while today's irradiation is still ~0 (night / early morning). */
 function rankData(list) {
-  const now = Date.now(), ms = list.map(p => Metrics.plant(p, now)), useY = !ms.length || sum(ms, m => m.today.h) / ms.length < 0.05;
-  const rows = ms.map(m => ({ p: m.p, v: useY ? Sim.total(m.p, dkOf(now) - 1).e / m.p.kwp : m.spec })).sort((a, b) => b.v - a.v);
-  const on = rows.filter(r => r.p.status !== 'offline').map(r => r.v).sort((a, b) => a - b), med = on.length ? on[Math.floor(on.length / 2)] : 0;
-  rows.forEach(r => r.tone = r.p.status === 'offline' ? '#f43f5e' : r.v < med * 0.75 ? '#f59e0b' : '#10b981');
+  const now = Date.now(), dk = dkOf(now), ms = list.map(p => Metrics.plant(p, now)), useY = !ms.some(m => (m.spec || 0) > 0.05);
+  const rows = ms.map(m => ({ p: m.p, v: useY ? dv((dayE(m.p, dk - 1, now) || {}).e, m.p.kwp) : m.spec })).filter(r => r.v != null).sort((a, b) => b.v - a.v);
+  const on = rows.filter(r => statusOf(r.p) !== 'offline').map(r => r.v).sort((a, b) => a - b), med = on.length ? on[Math.floor(on.length / 2)] : 0;
+  rows.forEach(r => r.tone = statusOf(r.p) === 'offline' ? '#f43f5e' : r.v < med * 0.75 ? '#f59e0b' : '#10b981');
   return { rows, useY };
 }
 function cfgRank(list, light, o = {}) {
-  const { rows } = rankData(list), op = baseOpts(light, { horizontal: true, legend: false, x: t('ax_spec'), unit: 'kWh/kWp', dec: 2, ...o });
+  const { rows } = rankData(list); if (!rows.length) return null;
+  const op = baseOpts(light, { horizontal: true, legend: false, x: t('ax_spec'), unit: 'kWh/kWp', dec: 2, ...o });
   op.scales.y.ticks.autoSkip = false;
   return { type: 'bar', data: { labels: rows.map(r => r.p.name.length > 30 ? r.p.name.slice(0, 29) + '…' : r.p.name), datasets: [{ label: t('k_spec'), data: rows.map(r => +r.v.toFixed(3)), backgroundColor: rows.map(r => r.tone), borderRadius: 4, barPercentage: 0.75 }] }, options: op };
 }
 /** Daily yield of the last n days, stacked by installation. */
 function cfgDaily(list, n, light, o = {}) {
   const now = Date.now(), dk = dkOf(now), days = Array.from({ length: n }, (_, i) => dk - (n - 1 - i));
+  const ds = list.map((p, i) => ({ label: p.name, data: days.map(d => { const x = dayE(p, d, now); return x && x.e != null ? +x.e.toFixed(1) : null; }), backgroundColor: CAT[i % CAT.length], borderRadius: 2 })).filter(x => x.data.some(v => v != null));
+  if (!ds.length) return null;
   return { type: 'bar', data: { labels: days.map(d => new Date(dkStart(d)).toLocaleDateString(loc(), { day: '2-digit', month: '2-digit' })),
-    datasets: list.map((p, i) => ({ label: p.name, data: days.map(d => +(d === dk ? Metrics.plant(p, now).today.e : Sim.total(p, d).e).toFixed(1)), backgroundColor: CAT[i % CAT.length], borderRadius: 2 })) },
+    datasets: ds },
     options: baseOpts(light, { stacked: true, y: t('ax_energy'), unit: 'kWh', xTicks: 16, legend: list.length <= 8, ...o }) };
 }
 /** Deep-dive chart for one installation and timeframe. */
@@ -1259,18 +1401,30 @@ function periodBuckets(p, tf, anchor) {
   return { title: y0 === yNow ? String(yNow) : `${y0} – ${yNow}`, b: Array.from({ length: yNow - y0 + 1 }, (_, i) => ({ l: String(y0 + i), a: dkd(y0 + i, 0, 1), z: dkd(y0 + i, 11, 31) })) };
 }
 function bucketSum(p, b, now) {
-  const dk = dkOf(now); if (b.a > dk) return null; const r = { e: 0, exp: 0, imp: 0, load: 0 };
+  const dk = dkOf(now); if (b.a > dk) return null;
+  if (!isSim(p)) { const x = Real.range(p, b.a, Math.min(b.z, dk), now); return x.e == null ? null : x; }
+  const r = { e: 0, exp: 0, imp: 0, load: 0 };
   for (let d = b.a; d <= Math.min(b.z, dk); d++) { const x = d === dk ? Metrics.plant(p, now).today : Sim.total(p, d); for (const q in r) r[q] += x[q]; }
   return r;
 }
 /** Energy sums of the period currently selected in the deep-dive view. */
 function periodSum(p, tf, anchor, now = Date.now()) {
   const list = tf === 'day' ? [bucketSum(p, { a: dkOf(anchor), z: dkOf(anchor) }, now)] : periodBuckets(p, tf, anchor).b.map(b => bucketSum(p, b, now));
-  return list.reduce((s, r) => { if (r) for (const q in s) s[q] += r[q]; return s; }, { e: 0, exp: 0, imp: 0, load: 0 });
+  const s = { e: null, exp: null, imp: null, load: null }, unk = {};
+  for (const r of list) if (r) for (const q in s) { if (r[q] == null) unk[q] = 1; else s[q] = (s[q] || 0) + r[q]; }
+  for (const q in unk) if (q !== 'e') s[q] = null;
+  return s;
 }
 function cfgPlant(p, tf, light, o = {}, anchor = state.anchor) {
   const now = Date.now(), dk = dkOf(now), t0 = dkStart(dk), C = { pv: '#f59e0b', load: '#06b6d4', grid: '#8b5cf6', batt: '#10b981' };
   const line = (label, data, color, extra = {}) => ({ type: 'line', label, data, borderColor: color, backgroundColor: rgba(color, 0.15), borderWidth: 2, pointRadius: 0, pointHoverRadius: 4, tension: 0.35, ...extra });
+  const nm = p.meter === false;
+  if (tf === 'rt' && !isSim(p)) { // real readings of the last 3 hours (one per poll)
+    const pts = (Live.hist[p.id] || []).filter(x => x.ts > now - 3 * 36e5); if (!pts.length) return null;
+    const r = k => pts.map(x => x[k] == null ? null : +(+x[k]).toFixed(2)), has = k => pts.some(x => x[k] != null), ds = [line(t('d_pv'), r('pv'), C.pv, { fill: true })];
+    if (!nm && has('load')) ds.push(line(t('d_load'), r('load'), C.load)); if (!nm && has('grid')) ds.push(line(t('d_grid'), r('grid'), C.grid, { borderDash: [5, 4] })); if (p.battery && has('batt')) ds.push(line(t('d_batt'), r('batt'), C.batt));
+    return { type: 'line', data: { labels: pts.map(x => hhmm(x.ts)), datasets: ds }, options: baseOpts(light, { x: t('ax_time'), y: t('ax_power'), unit: 'kW', dec: 2, xTicks: 10, ...o }) };
+  }
   if (tf === 'rt') {
     const ts = Array.from({ length: 37 }, (_, i) => now - (36 - i) * 3e5), pts = ts.map((x, i) => i === 36 ? Metrics.snap(p, x) : Sim.at(p, x)), r = k => pts.map(s => +s[k].toFixed(2));
     const ds = [line(t('d_pv'), r('pv'), C.pv, { fill: true }), line(t('d_load'), r('load'), C.load), line(t('d_grid'), r('grid'), C.grid, { borderDash: [5, 4] })];
@@ -1278,22 +1432,27 @@ function cfgPlant(p, tf, light, o = {}, anchor = state.anchor) {
     return { type: 'line', data: { labels: ts.map(hhmm), datasets: ds }, options: baseOpts(light, { x: t('ax_time'), y: t('ax_power'), unit: 'kW', dec: 2, xTicks: 10, ...o }) };
   }
   if (tf === 'day') { // 15-minute power curve of the selected day (future slots stay empty)
-    const ad = dkOf(anchor), d = Sim.day(p, ad), a0 = dkStart(ad), cur = ad < dk ? 95 : ad > dk ? -1 : Math.min(95, Math.floor((now - t0) / SLOT));
-    const r = k => Array.from(d[k], (x, i) => i <= cur ? +x.toFixed(2) : null), ds = [line(t('d_pv'), r('pv'), C.pv, { fill: true })];
-    if (p.meter !== false) ds.push(line(t('d_load'), r('load'), C.load));
-    ds.push(line(t('d_grid'), r('grid'), C.grid, { borderDash: [5, 4] })); if (p.battery) ds.push(line(t('d_batt'), r('batt'), C.batt));
+    const ad = dkOf(anchor), sim = isSim(p), d = sim ? Sim.day(p, ad) : Real.curve(p, ad), a0 = dkStart(ad), cur = ad < dk ? 95 : ad > dk ? -1 : Math.min(95, Math.floor((now - t0) / SLOT));
+    if (!d) return null;
+    const r = k => Array.from(d[k], (x, i) => i <= cur && x != null ? +(+x).toFixed(2) : null), has = k => sim || r(k).some(x => x != null), ds = [line(t('d_pv'), r('pv'), C.pv, { fill: true })];
+    if (!nm && has('load')) ds.push(line(t('d_load'), r('load'), C.load));
+    if ((sim || !nm) && has('grid')) ds.push(line(t('d_grid'), r('grid'), C.grid, { borderDash: [5, 4] })); if (p.battery && has('batt')) ds.push(line(t('d_batt'), r('batt'), C.batt));
     return { type: 'line', data: { labels: Array.from({ length: 96 }, (_, i) => hhmm(a0 + i * SLOT)), datasets: ds }, options: baseOpts(light, { x: t('ax_time'), y: t('ax_power'), unit: 'kW', dec: 2, xTicks: 13, ...o }) };
   }
-  const per = periodBuckets(p, tf, anchor), rows = per.b.map(b => bucketSum(p, b, now)), v = f => rows.map(r => r ? +f(r).toFixed(2) : null);
-  return { type: 'bar', data: { labels: per.b.map(b => b.l), datasets: [
-    { label: t('k_self'), data: v(r => Math.max(0, r.e - r.exp)), backgroundColor: '#10b981', stack: 'y', borderRadius: 2, order: 2 },
-    { label: t('k_feedin'), data: v(r => r.exp), backgroundColor: '#06b6d4', stack: 'y', borderRadius: 2, order: 2 },
-    line(t('d_cons'), v(r => r.load), '#f59e0b', { order: 1, stack: 'c' }), line(t('k_import'), v(r => r.imp), '#8b5cf6', { order: 1, stack: 'i', borderDash: [5, 4] })] },
+  const per = periodBuckets(p, tf, anchor), rows = per.b.map(b => bucketSum(p, b, now)); if (!rows.some(Boolean)) return null;
+  const v = f => rows.map(r => { if (!r) return null; const x = f(r); return x == null || !isFinite(x) ? null : +x.toFixed(2); }), ds = [];
+  if (rows.some(r => r && r.exp != null)) ds.push( // split into self-consumption and feed-in where that is known
+    { label: t('k_self'), data: v(r => r.exp == null ? null : Math.max(0, r.e - r.exp)), backgroundColor: '#10b981', stack: 'y', borderRadius: 2, order: 2 },
+    { label: t('k_feedin'), data: v(r => r.exp), backgroundColor: '#06b6d4', stack: 'y', borderRadius: 2, order: 2 });
+  else ds.push({ label: t('d_yield'), data: v(r => r.e), backgroundColor: '#f59e0b', stack: 'y', borderRadius: 2, order: 2 });
+  if (rows.some(r => r && r.load != null)) ds.push(line(t('d_cons'), v(r => r.load), '#f59e0b', { order: 1, stack: 'c' }));
+  if (rows.some(r => r && r.imp != null)) ds.push(line(t('k_import'), v(r => r.imp), '#8b5cf6', { order: 1, stack: 'i', borderDash: [5, 4] }));
+  return { type: 'bar', data: { labels: per.b.map(b => b.l), datasets: ds },
     options: baseOpts(light, { stacked: true, y: t('ax_energy'), unit: 'kWh', xTicks: 16, ...o }) };
 }
 /** Fleet health donut (online / warning / offline). */
 function cfgStatus(list, o = {}) {
-  return { type: 'doughnut', data: { labels: STATUSES.map(s => t('st_' + s)), datasets: [{ data: STATUSES.map(s => list.filter(p => p.status === s).length), backgroundColor: ['#10b981', '#f59e0b', '#f43f5e'], borderWidth: 0, hoverOffset: 4 }] },
+  return { type: 'doughnut', data: { labels: STATUS_VIEW.map(s => t('st_' + s)), datasets: [{ data: STATUS_VIEW.map(s => list.filter(p => statusOf(p) === s).length), backgroundColor: ['#10b981', '#f59e0b', '#f43f5e', '#64748b'], borderWidth: 0, hoverOffset: 4 }] },
     options: { locale: loc(), responsive: true, maintainAspectRatio: false, cutout: '72%', animation: o.anim === false ? false : { duration: 450 }, plugins: { legend: { display: false } } } };
 }
 const plantChartTitle = (tf, p, anchor = state.anchor) => tf === 'rt' ? t('ch_rt') : tf === 'day' ? t('ch_day', { d: fmtD(anchor) }) : t('ch_period', { d: periodBuckets(p, tf, anchor).title });
@@ -1302,7 +1461,7 @@ function canNext(tf, anchor) {
   const a = new Date(anchor), n = new Date(), dk = dkOf(n.getTime());
   return tf === 'day' ? dkOf(anchor) < dk : tf === 'week' ? dkOf(anchor) - (a.getDay() + 6) % 7 + 7 <= dk : tf === 'month' ? a.getFullYear() * 12 + a.getMonth() < n.getFullYear() * 12 + n.getMonth() : tf === 'year' ? a.getFullYear() < n.getFullYear() : false;
 }
-const impactHtml = kwh => { const co2 = kwh * state.cfg.engine.co2; return `<div class="grid params">${paramHtml([[t('k_co2'), co2 >= 1000 ? fmt(co2 / 1000, 1) : fmt(co2, 1), co2 >= 1000 ? 't' : 'kg'], [t('imp_trees'), fmt(co2 / 20, co2 < 2000 ? 1 : 0), ''], [t('imp_oil'), fmt(kwh * 0.086, 0), t('imp_oil_u')]])}</div><p class="hint">${t('imp_hint')}</p>`; };
+const impactHtml = kwh => { const co2 = kwh == null ? null : kwh * state.cfg.engine.co2; return `<div class="grid params">${paramHtml([[t('k_co2'), co2 >= 1000 ? fmt(co2 / 1000, 1) : fmt(co2, 1), co2 >= 1000 ? 't' : 'kg'], [t('imp_trees'), fmt(dv(co2, 20), co2 < 2000 ? 1 : 0), ''], [t('imp_oil'), fmt(kwh == null ? null : kwh * 0.086, 0), t('imp_oil_u')]])}</div><p class="hint">${t('imp_hint')}</p>`; };
 
 /* =====================================================================================
    11. HEADER
@@ -1314,9 +1473,11 @@ function alertHtml() {
   return `<button class="alertbar ${crit ? 'crit' : 'warn'}" data-act="nav" data-v="log" title="${t('nav_log')}"><span class="dot pulse"></span><span class="txt">${t('alert_open', { n: open.length, txt: esc((e.plant || BRANDS[e.brand].name) + ' · ' + e.code) })}</span></button>`;
 }
 function srcHtml() {
-  const n = Live.liveCount(), m = plants().length;
-  return n ? `<span class="badge live" title="${t('badge_live_tip', { n, m })}"><span class="dot pulse"></span>${t('badge_live')} ${n}/${m}</span>`
-    : (k => k ? `<span class="badge imp" title="${t('badge_imp_tip', { n: k, m })}"><span class="dot"></span>${t('badge_imp')} ${k}/${m}</span>` : `<span class="badge sim" title="${t('badge_sim_tip')}"><span class="dot"></span>${t('badge_sim')}</span>`)(plants().filter(p => Meas.has(p)).length);
+  const n = Live.liveCount(), m = plants().length, k = plants().filter(p => ['file', 'hist', 'cached'].includes(srcOf(p))).length;
+  if (n) return `<span class="badge live" title="${t('badge_live_tip', { n, m })}"><span class="dot pulse"></span>${t('badge_live')} ${n}/${m}</span>`;
+  if (k) return `<span class="badge imp" title="${t('badge_imp_tip', { n: k, m })}"><span class="dot"></span>${t('badge_imp')} ${k}/${m}</span>`;
+  if (demoOn()) return `<span class="badge sim" title="${t('badge_sim_tip')}"><span class="dot"></span>${t('badge_sim')}</span>`;
+  return `<span class="badge none" title="${t('badge_none_tip')}"><span class="dot"></span>${t('badge_none')}</span>`;
 }
 function renderTop() {
   const u = me(), nOpen = Log.open().length;
@@ -1356,13 +1517,13 @@ const recentLog = (ids, n = 8) => `<div class="card"><div class="head"><h3>${ic(
 /* ---------- Fleet ---------- */
 function filteredPlants() {
   const f = state.filters, q = f.q.trim().toLowerCase();
-  return plants().filter(p => (!f.customer || p.customer === f.customer) && (!f.brand || p.brand === f.brand) && (!f.status || p.status === f.status)
+  return plants().filter(p => (!f.customer || p.customer === f.customer) && (!f.brand || p.brand === f.brand) && (!f.status || statusOf(p) === f.status)
     && (!q || [p.id, p.name, p.customer, p.location, p.model, BRANDS[p.brand].name].join(' ').toLowerCase().includes(q)));
 }
 function plantCard(p) {
   const m = Metrics.plant(p), [pw, pu] = fmtP(m.snap.pv), [et, eu] = fmtE(m.today.e);
   return `<button class="card pcard" data-act="openPlant" data-v="${esc(p.id)}">
-    <div class="top"><div><h4>${esc(p.name)}</h4><div class="meta">${esc(p.customer)}</div></div>${statusChip(p.status)}</div>
+    <div class="top"><div><h4>${esc(p.name)}</h4><div class="meta">${esc(p.customer)}</div></div>${statusChip(statusOf(p))}</div>
     <div class="meta">${ic('map-pin')} ${esc(p.location)} · ${fmt(p.kwp, 1)} kWp</div>
     <div class="stats num"><div><small>${t('c_power')}</small><b data-b="pw-${esc(p.id)}">${pw} ${pu}</b></div><div><small>${t('c_today')}</small><b data-b="ey-${esc(p.id)}">${et} ${eu}</b></div><div><small>${t('c_spec')}</small><b data-b="sy-${esc(p.id)}">${fmt(m.spec, 2)}</b></div></div>
     <div class="bar"><i data-w="${esc(p.id)}" style="width:${clamp(m.snap.pv / p.kwp * 100, 0, 100).toFixed(1)}%"></i></div>
@@ -1373,22 +1534,30 @@ function renderPlantGrid() {
   $('#plantGrid').innerHTML = list.length ? list.map(plantCard).join('') : `<div class="card empty" style="grid-column:1/-1">${t('no_match')}</div>`;
   setTxt('#shown', t('shown', { n: list.length, m: plants().length })); icons();
 }
+/** Shown instead of invented numbers while no installation has any real data. */
+function emptyHtml() {
+  return `<div class="card" style="margin-bottom:.85rem"><div class="head"><h3>${ic('database')}${t('empty_title')}</h3></div><p class="hint" style="margin:0">${t('empty_txt')}</p>
+    <div class="empty-steps"><div><b>1 · ${t('empty_1')}</b><p>${t('empty_1t')}</p>${canEdit() ? `<button class="btn pri" data-act="importOpen" data-v="">${ic('file-up')}${t('di_btn')}</button>` : ''}</div>
+      <div><b>2 · ${t('empty_2')}</b><p>${t('empty_2t')}</p>${canEdit() ? `<button class="btn" data-act="nav" data-v="config">${ic('settings')}${t('empty_cfg')}</button>` : ''}</div>
+      <div><b>3 · ${t('empty_3')}</b><p>${t('empty_3t')}</p><button class="btn" data-act="demo" data-v="1">${ic('flask-conical')}${t('demo_on_btn')}</button></div></div></div>`;
+}
 function viewFleet() {
   const f = state.filters, r = rankData(plants());
   return `<div class="pagehead"><div><h1>${t('fleet_title')}</h1><p>${t('fleet_sub')} · <span id="upd"></span></p></div><div class="sp">${exportBtns()}</div></div>
+    ${!demoOn() && plants().every(p => srcOf(p) === 'none') ? emptyHtml() : ''}
     ${kpiHtml(kpiFleet(Metrics.agg(plants())))}
     <div class="grid fleetcharts">
       <div class="card"><div class="head"><h3>${ic('area-chart')}${t('ch_stack')}</h3><div class="seg">${['brand', 'customer'].map(m => `<button class="${state.stackMode === m ? 'on' : ''}" data-act="stack" data-v="${m}">${t('by_' + m)}</button>`).join('')}</div></div><div class="chartbox tall"><canvas id="chStack"></canvas></div></div>
       <div class="card"><div class="head"><h3>${ic('bar-chart-horizontal')}${t('ch_rank')} <small>${t(r.useY ? 'yesterday' : 'today')}</small></h3></div><div class="chartbox tall"><canvas id="chRank"></canvas></div>
         <div class="legend"><span><i style="background:#10b981"></i>${t('rank_ok')}</span><span><i style="background:#f59e0b"></i>${t('rank_low')}</span><span><i style="background:#f43f5e"></i>${t('rank_off')}</span></div></div>
       <div class="card"><div class="head"><h3>${ic('pie-chart')}${t('ch_status')}</h3></div><div class="chartbox" style="height:13rem"><canvas id="chStatus"></canvas><div class="donutc"><b class="num">${plants().length}</b><small>${t('x_plants_n')}</small></div></div>
-        <div class="stlist" style="margin-top:.8rem">${STATUSES.map(s => `<button class="${f.status === s ? 'on' : ''}" data-act="fStatus" data-v="${s}"><span class="chip b-${ST_TONE[s]}"><span class="dot"></span>${t('st_' + s)}</span><b class="num">${plants().filter(p => p.status === s).length}</b></button>`).join('')}</div></div>
+        <div class="stlist" style="margin-top:.8rem">${STATUS_VIEW.map(s => `<button class="${f.status === s ? 'on' : ''}" data-act="fStatus" data-v="${s}"><span class="chip b-${ST_TONE[s]}"><span class="dot"></span>${t('st_' + s)}</span><b class="num">${plants().filter(p => statusOf(p) === s).length}</b></button>`).join('')}</div></div>
     </div>
     <div class="pagehead" style="margin-top:1.4rem"><div><h1 style="font-size:1.15rem">${t('grid_title')}</h1><p id="shown"></p></div></div>
     <div class="filters"><label class="search">${ic('search')}<input class="inp" type="search" placeholder="${t('search')}" value="${esc(f.q)}" data-f="filters.q" data-re="grid" aria-label="${t('search')}"></label>
       <select class="inp" data-f="filters.customer" data-re="grid" aria-label="${t('f_customer')}">${opts([['', `${t('f_customer')}: ${t('all')}`], ...customers().map(c => [c, c])], f.customer)}</select>
       <select class="inp" data-f="filters.brand" data-re="grid" aria-label="${t('f_brand')}">${opts([['', `${t('f_brand')}: ${t('all')}`], ...Object.keys(BRANDS).map(b => [b, BRANDS[b].name])], f.brand)}</select>
-      <select class="inp" data-f="filters.status" data-re="grid" aria-label="${t('f_status')}">${opts([['', `${t('f_status')}: ${t('all')}`], ...STATUSES.map(s => [s, t('st_' + s)])], f.status)}</select></div>
+      <select class="inp" data-f="filters.status" data-re="grid" aria-label="${t('f_status')}">${opts([['', `${t('f_status')}: ${t('all')}`], ...STATUS_VIEW.map(s => [s, t('st_' + s)])], f.status)}</select></div>
     <div class="grid plants" id="plantGrid"></div>`;
 }
 function liveFleet() {
@@ -1408,7 +1577,7 @@ function viewCustomer() {
     <div class="grid two"><div class="card"><div class="head"><h3>${ic('area-chart')}${t('ch_cust_power')}</h3></div><div class="chartbox"><canvas id="chStack"></canvas></div></div>
       <div class="card"><div class="head"><h3>${ic('bar-chart-3')}${t('ch_cust_30')}</h3></div><div class="chartbox"><canvas id="chDaily"></canvas></div></div></div>
     <div class="card" style="margin-bottom:.85rem"><div class="head"><h3>${ic('sun')}${t('cust_plants')}</h3></div><div class="tblwrap"><table class="tbl"><thead><tr><th>${t('p_id')}</th><th>${t('p_name')}</th><th>${t('p_location')}</th><th>${t('p_brand')}</th><th class="r">kWp</th><th class="r">${t('c_power')}</th><th class="r">${t('k_today')}</th><th class="r">${t('c_spec')}</th><th class="r">${t('k_pr')}</th><th>${t('p_status')}</th></tr></thead>
-      <tbody>${list.map(p => { const m = Metrics.plant(p); return `<tr class="click" data-act="openPlant" data-v="${esc(p.id)}"><td><code>${esc(p.id)}</code></td><td><b>${esc(p.name)}</b><br><small class="t-mu">${esc(p.model)}</small></td><td>${esc(p.location)}</td><td>${brandChip(p.brand)}</td><td class="r num">${fmt(p.kwp, 1)}</td><td class="r num">${fmtP(m.snap.pv).join(' ')}</td><td class="r num">${fmtE(m.today.e).join(' ')}</td><td class="r num">${fmt(m.spec, 2)}</td><td class="r num">${m.pr == null ? '–' : fmt(m.pr * 100, 1) + ' %'}</td><td>${statusChip(p.status)}</td></tr>`; }).join('')}</tbody></table></div></div>
+      <tbody>${list.map(p => { const m = Metrics.plant(p); return `<tr class="click" data-act="openPlant" data-v="${esc(p.id)}"><td><code>${esc(p.id)}</code></td><td><b>${esc(p.name)}</b><br><small class="t-mu">${esc(p.model)}</small></td><td>${esc(p.location)}</td><td>${brandChip(p.brand)}</td><td class="r num">${fmt(p.kwp, 1)}</td><td class="r num">${fmtP(m.snap.pv).join(' ')}</td><td class="r num">${fmtE(m.today.e).join(' ')}</td><td class="r num">${fmt(m.spec, 2)}</td><td class="r num">${m.pr == null ? '–' : fmt(m.pr * 100, 1) + ' %'}</td><td>${statusChip(statusOf(p))}</td></tr>`; }).join('')}</tbody></table></div></div>
     <div class="card" style="margin-bottom:.85rem"><div class="head"><h3>${ic('leaf')}${t('imp_title')} <small>${t('s_lifetime')}</small></h3></div>${impactHtml(Metrics.agg(list).eLife)}</div>
     ${recentLog(list.map(p => p.id))}`;
 }
@@ -1435,14 +1604,14 @@ function flowSvg(p) {
 }
 function updateFlow(p, s, el) {
   const th = Math.max(0.02, p.kwp * 0.002), set = (id, pw, rev) => {
-    const e = document.getElementById(id); if (!e) return; e.classList.toggle('off', Math.abs(pw) <= th); e.classList.toggle('rev', !!rev);
+    const e = document.getElementById(id); if (!e) return; e.classList.toggle('off', pw == null || Math.abs(pw) <= th); e.classList.toggle('rev', !!rev);
     const d = (Math.round(clamp(2.2 - 1.8 * Math.abs(pw) / p.kwp, 0.5, 2.2) * 4) / 4) + 's'; if (e.style.animationDuration !== d) e.style.animationDuration = d;
   };
   set('fl-pv', s.pv); set('fl-load', s.load); set('fl-grid', s.grid, s.grid < 0); set('fl-batt', s.batt, s.batt < 0);
-  const P = v => fmtP(Math.abs(v)).join(' ');
-  setTxt('#fv-pv', P(s.pv)); setTxt('#fv-load', p.meter === false ? '–' : P(s.load)); setTxt('#fv-grid', P(s.grid)); setTxt('#fs-grid', Math.abs(s.grid) <= th ? t('fl_idle') : s.grid > 0 ? t('fl_export') : t('fl_import'));
-  setTxt('#fs-inv', `${fmt(el.temp, 1)} °C · ${fmt(el.freq, 2)} Hz`);
-  if (p.battery) { setTxt('#fv-batt', `${fmt(s.soc, 0)} % · ${P(s.batt)}`); setTxt('#fs-batt', Math.abs(s.batt) <= th ? t('fl_idle') : s.batt > 0 ? t('fl_charge') : t('fl_discharge'));
+  const P = v => v == null ? '–' : fmtP(Math.abs(v)).join(' ');
+  setTxt('#fv-pv', P(s.pv)); setTxt('#fv-load', p.meter === false ? '–' : P(s.load)); setTxt('#fv-grid', P(s.grid)); setTxt('#fs-grid', s.grid == null ? '' : Math.abs(s.grid) <= th ? t('fl_idle') : s.grid > 0 ? t('fl_export') : t('fl_import'));
+  setTxt('#fs-inv', el ? `${fmt(el.temp, 1)} °C · ${fmt(el.freq, 2)} Hz` : '');
+  if (p.battery) { setTxt('#fv-batt', `${fmt(s.soc, 0)} % · ${P(s.batt)}`); setTxt('#fs-batt', s.batt == null ? '' : Math.abs(s.batt) <= th ? t('fl_idle') : s.batt > 0 ? t('fl_charge') : t('fl_discharge'));
     const g = $('#fg-batt'); if (g) { const h = 23 * clamp(s.soc / 100, 0, 1); g.setAttribute('height', h.toFixed(1)); g.setAttribute('y', (11.5 - h).toFixed(1)); } }
 }
 function paramList(p, s, e) {
@@ -1459,7 +1628,7 @@ function viewPlant() {
   return `<div class="pagehead"><div><h1>${esc(p.name)}</h1><p>${esc(p.customer)} · ${esc(p.location)} · ${t('plant_sub')} · <span id="upd"></span></p></div>
       <div class="sp"><button class="btn" data-act="nav" data-v="fleet">${ic('arrow-left')}${t('back_fleet')}</button>
       <select class="inp" style="width:auto;max-width:22rem" data-f="selPlant" data-re="view" aria-label="${t('nav_plant')}">${opts(plants().map(x => [x.id, `${x.id} · ${x.name}`]), p.id)}</select>${canEdit() ? `<button class="btn" data-act="importOpen" data-v="${esc(p.id)}">${ic('file-up')}${t('di_btn')}</button>` : ''}${aiBtn()}<button class="btn pri" data-act="pdf">${ic('file-down')}${t('ex_pdf')}</button></div></div>
-    <div class="filters" style="margin-bottom:.85rem">${statusChip(p.status)}<span id="srcP">${srcChip(m.snap.source)}</span>${(c => c ? `<span class="chip b-vi">${t('di_cov', { d: c.n, b: fmtD(dkStart(c.to)) })}</span>${canEdit() ? `<button class="btn sm" data-act="impClear" data-v="${esc(p.id)}">${ic('x')}${t('di_clear')}</button>` : ''}` : '')(Meas.stats(p.id))}<span class="chip b-mu">${brandChip(p.brand)}</span><span class="chip b-mu">${t('pi_model')}: ${esc(p.model)}</span><span class="chip b-mu">${fmt(p.kwp, 1)} kWp</span>
+    <div class="filters" style="margin-bottom:.85rem">${statusChip(statusOf(p))}<span id="srcP">${srcChip(m.snap.source)}</span>${(c => c ? `<span class="chip b-vi">${t('di_cov', { d: c.n, b: fmtD(dkStart(c.to)) })}</span>${canEdit() ? `<button class="btn sm" data-act="impClear" data-v="${esc(p.id)}">${ic('x')}${t('di_clear')}</button>` : ''}` : '')(Meas.stats(p.id))}<span class="chip b-mu">${brandChip(p.brand)}</span><span class="chip b-mu">${t('pi_model')}: ${esc(p.model)}</span><span class="chip b-mu">${fmt(p.kwp, 1)} kWp</span>
       <span class="chip b-mu">${t('pi_batt')}: ${p.battery ? fmt(p.battery, 1) + ' kWh' : t('none')}</span><span class="chip b-mu">${t('pi_comm')}: ${p.commissioned ? fmtD(new Date(p.commissioned).getTime()) : '–'}</span><span class="chip b-mu"><code style="background:none">${esc(p.id)}</code></span></div>
     ${kpiHtml(kpiPlant(m))}
     <div class="grid two"><div class="card"><div class="head"><h3>${ic('workflow')}${t('flow_title')}</h3></div>${flowSvg(p)}</div>
@@ -1476,8 +1645,8 @@ function viewPlant() {
     ${recentLog([p.id])}`;
 }
 function livePlant() {
-  const p = plantById(state.selPlant); if (!p) return; const now = Date.now(), m = Metrics.plant(p, now), e = Metrics.elec(p, m.snap, now);
-  kpiUpdate(kpiPlant(m)); updateFlow(p, m.snap, e); const el = $('#params'); if (el) el.innerHTML = paramHtml(paramList(p, m.snap, e)); const s = $('#srcP'); if (s) s.innerHTML = srcChip(m.snap.source);
+  const p = plantById(state.selPlant); if (!p) return; const now = Date.now(), m = Metrics.plant(p, now), e = isSim(p) ? Metrics.elec(p, m.snap, now) : null; // electrical values exist only as demo simulation
+  kpiUpdate(kpiPlant(m)); updateFlow(p, m.snap, e); const el = $('#params'); if (el) el.innerHTML = e ? paramHtml(paramList(p, m.snap, e)) : `<p class="hint" style="margin:0;grid-column:1/-1">${t('el_none')}</p>`; const s = $('#srcP'); if (s) s.innerHTML = srcChip(m.snap.source);
 }
 
 /* ---------- Notification log ---------- */
@@ -1498,6 +1667,51 @@ function viewLog() {
 
 /* ---------- Configuration & credentials ---------- */
 state.credOpen = { 'acc-fronius': true };
+/** Short, safe display of an ID: serial numbers in full, anything key-like shortened so secrets are not repeated on screen. */
+const shortId = id => id.length <= 20 ? id : id.slice(0, 6) + '…';
+/** Plain-language warnings about typical copy / paste mistakes in an account form. */
+function fieldWarnings(c) {
+  const w = [], ids = splitIds(c.ids);
+  CRED_FIELDS[c.brand].filter(f => !f[3] && f[2] !== 'list').forEach(([k, lbl]) => { if (/\s/.test(String(c[k] || '').trim())) w.push(t('w_space', { f: esc(t(lbl)) })); });
+  if (c.brand === 'foxess') {
+    const k = String(c.apiKey || '').trim();
+    if (k && !/^[0-9a-f-]+$/i.test(k)) w.push(t('w_fox_key'));
+    ids.filter(id => id.length > 24 || /^[0-9a-f]{8}-/i.test(id) || (k && id.toLowerCase() === k.toLowerCase())).forEach(id => w.push(t('w_fox_sn', { v: esc(id.slice(0, 6)) + '…' })));
+  }
+  if (c.brand === 'fronius') ids.filter(id => !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id)).forEach(id => w.push(t('w_fro_id', { v: esc(id.slice(0, 14)) })));
+  return w;
+}
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+const ERR_RANK = ['network', 'timeout', 'relay', 'http', 'parse', 'rate', 'api', 'auth'];
+/** Explain an error of the connection check in plain words. */
+function dgExplain(brand, e, route) {
+  if (!route && (e.kind === 'network' || e.kind === 'timeout')) return t('dg_direct');
+  if (e.kind === 'network') return t('dg_unreach');
+  if (e.kind === 'auth') return brand === 'foxess' ? t('dg_auth_foxess', { d: esc(e.detail) }) : brand === 'fronius' ? t('dg_auth_fronius', { d: esc(e.detail) }) : t('dg_auth', { b: BRANDS[brand].name, d: esc(e.detail) });
+  return errText(e);
+}
+/** Connection check: every route (each proxy, then direct) until one works, then the remaining serial numbers / plant IDs. */
+async function diagnose(c) {
+  const a = ADAPTERS[c.brand], cc = cleanAcc(c), steps = [], add = (ok, html) => steps.push({ ok, html });
+  if (!a.isConfigured(cc)) { add(false, t('dg_nokey')); return { steps, ok: false, err: new ApiError('nokey') }; }
+  const ids = splitIds(cc.ids), ref = ids[0] || (plants().find(p => p.brand === c.brand && p.extId && accountFor(p) === c) || {}).extId;
+  if (!ref) { add(false, t('dg_noref')); return { steps, ok: false, err: new ApiError('noref') }; }
+  let ok = false, err = null, first = true;
+  for (const r of [...proxyList(), '']) {
+    if (!first) await sleep(1100); first = false; // FoxESS allows one query per second
+    Http.force = r;
+    try { const v = await a.fetchLive(ref, cc); ok = true; add(true, t('dg_route_ok', { r: esc(routeName(r)), id: esc(shortId(ref)), v: fmtP(v.pv || 0).join(' ') })); }
+    catch (e) { if (!err || ERR_RANK.indexOf(e.kind) > ERR_RANK.indexOf(err.kind)) err = e; add(r ? false : null, `${esc(routeName(r))}: ${dgExplain(c.brand, e, r)}`); } // keep the most telling error for the summary
+    finally { Http.force = null; }
+    if (ok) break;
+  }
+  if (ok) for (const id of ids.slice(1, 6)) {
+    await sleep(1100);
+    try { const v = await a.fetchLive(id, cc); add(true, t('dg_id_ok', { id: esc(shortId(id)), v: fmtP(v.pv || 0).join(' ') })); }
+    catch (e) { add(false, `${esc(shortId(id))}: ${dgExplain(c.brand, e, 'x')}`); }
+  }
+  return { steps, ok, err };
+}
 function accountCard(c, i) {
   const b = c.brand, st = state.credStatus[c.id], conf = ADAPTERS[b].isConfigured(c), n = plants().filter(p => accountFor(p) === c).length, url = /^https?:\/\//i.test(c.loginUrl || '') ? c.loginUrl : '';
   const status = !conf ? `<span class="st t-mu">${t('cr_none')}</span>` : !st ? `<span class="st t-am">${t('cr_ready')}</span>` : st.testing ? `<span class="st t-cy">${t('cr_testing')}</span>`
@@ -1508,8 +1722,10 @@ function accountCard(c, i) {
   return `<details class="cred" data-acc="${esc(c.id)}"${state.credOpen[c.id] ? ' open' : ''}><summary><span class="avatar" style="background:${BRANDS[b].color}">${esc(BRANDS[b].name[0])}</span><span>${esc(c.label)}<small class="t-mu" style="display:block;font-weight:500">${esc(BRANDS[b].name)} · ${esc(BRANDS[b].portal)} · ${t('acc_plants', { n })}</small></span>${status}</summary>
     <div class="body">${BRANDS[b].help ? `<div class="note info">${ic('info')}<span>${esc(BRANDS[b].help[state.lang === 'de' ? 1 : 0])}</span></div>` : ''}
       <div class="formgrid">${inp('label', 'acc_label', 'text')}${CRED_FIELDS[b].filter(f => !f[3]).map(f => inp(...f)).join('')}</div>
+      ${fieldWarnings(c).map(w => `<div class="note" style="margin:.6rem 0 0">${ic('triangle-alert')}<span>${w}</span></div>`).join('')}
       <details class="adv" style="margin-top:.7rem"><summary>${t('adv_title')}</summary><div class="formgrid" style="margin-top:.6rem">${CRED_FIELDS[b].filter(f => f[3]).map(f => inp(...f)).join('')}</div><p class="hint">${t('adv_hint')}</p></details><div style="margin-top:.7rem;display:flex;gap:.5rem;flex-wrap:wrap"><button class="btn" data-act="testCred" data-v="${esc(c.id)}">${ic('plug-zap')}${t('cr_test')}</button>
-      ${url ? `<a class="btn" href="${esc(url)}" target="_blank" rel="noopener noreferrer">${ic('external-link')}${t('acc_open')}</a>` : ''}<span style="flex:1"></span><button class="btn danger" data-act="accDel" data-v="${esc(c.id)}">${ic('trash-2')}${t('acc_del')}</button></div></div></details>`;
+      ${url ? `<a class="btn" href="${esc(url)}" target="_blank" rel="noopener noreferrer">${ic('external-link')}${t('acc_open')}</a>` : ''}<span style="flex:1"></span><button class="btn danger" data-act="accDel" data-v="${esc(c.id)}">${ic('trash-2')}${t('acc_del')}</button></div>
+      ${state.diag[c.id] ? `<ul class="diag">${state.diag[c.id].map(x => `<li class="${x.ok === true ? 't-em' : x.ok === false ? 't-rd' : 't-mu'}">${ic(x.ok === true ? 'circle-check' : x.ok === false ? 'circle-x' : 'info')}<span>${x.html}</span></li>`).join('')}</ul>` : ''}</div></details>`;
 }
 function viewConfig() {
   const e = state.cfg.engine, numF = (k, lbl, step, hint) => `<label class="field"><span>${t(lbl)}</span><input class="inp" type="number" step="${step}" min="0" value="${esc(e[k])}" data-f="cfg.engine.${k}" data-re="cfg">${hint ? `<small>${t(hint)}</small>` : ''}</label>`;
@@ -1517,15 +1733,15 @@ function viewConfig() {
     ${Store.persistent ? '' : `<div class="note">${ic('triangle-alert')}<span>${t('cfg_nostore')}</span></div>`}
     <div class="card" style="margin-bottom:.85rem"><div class="head"><h3>${ic('radio-tower')}${t('cfg_engine')}</h3><span>${srcHtml()}</span></div>
       <div class="formgrid"><label class="field"><span>${t('cfg_mode')}</span><select class="inp" data-f="cfg.engine.mode" data-re="cfgview">${opts([['auto', t('cfg_mode_auto')], ['sim', t('cfg_mode_sim')]], e.mode)}</select></label>
-        <label class="field" style="grid-column:span 2"><span>${t('cfg_proxy')}</span><input class="inp" type="url" value="${esc(e.proxy)}" placeholder="https://…/?url=" data-f="cfg.engine.proxy" data-re="cfg" spellcheck="false"><small>${t('cfg_proxy_what')}</small><small>${t('cfg_proxy_hint')}</small></label>
+        <label class="field"><span>${t('cfg_demo')}</span><select class="inp" id="demoSel">${opts([['', t('cfg_demo_off')], ['1', t('cfg_demo_on')]], e.demo ? '1' : '')}</select><small>${t('cfg_demo_hint')}</small></label>
+        <label class="field" style="grid-column:1/-1"><span>${t('cfg_proxy')}</span><textarea class="inp" rows="3" data-f="cfg.engine.proxy" data-re="cfg" spellcheck="false" placeholder="https://name.workers.dev">${esc(e.proxy)}</textarea><small>${t('cfg_proxy_what')}</small><small>${t('cfg_proxy_hint')}</small></label>
         ${numF('poll', 'cfg_poll', 10, 'cfg_poll_hint')}${numF('feedIn', 'cfg_feed', 0.001)}${numF('selfPrice', 'cfg_selfp', 0.01)}${numF('co2', 'cfg_co2', 0.01)}</div>
-      <div style="margin-top:.8rem;display:flex;gap:.5rem;flex-wrap:wrap;align-items:flex-end"><button class="btn pri" data-act="importOpen" data-v="">${ic('file-up')}${t('di_btn')}</button><button class="btn" data-act="pollNow">${ic('refresh-cw')}${t('cfg_poll_now')}</button>
-        <label class="field" style="margin-left:auto"><span>${t('di_gap')}</span><select class="inp" data-f="cfg.engine.fillGaps" data-re="cfgview">${opts([['', t('di_gap_zero')], ['1', t('di_gap_sim')]], e.fillGaps)}</select></label></div></div>
+      <div style="margin-top:.8rem;display:flex;gap:.5rem;flex-wrap:wrap;align-items:flex-end"><button class="btn pri" data-act="importOpen" data-v="">${ic('file-up')}${t('di_btn')}</button><button class="btn" data-act="pollNow">${ic('refresh-cw')}${t('cfg_poll_now')}</button></div></div>
     <div class="card" style="margin-bottom:.85rem"><div class="head"><h3>${ic('key-round')}${t('cfg_creds')} <small>${accounts().length}</small></h3><div style="display:flex;gap:.4rem"><select class="inp" id="accBrand" style="width:auto" aria-label="${t('p_brand')}">${opts(Object.keys(BRANDS).map(b => [b, BRANDS[b].name]), 'fronius')}</select><button class="btn pri" data-act="accAdd">${ic('plus')}${t('acc_add')}</button></div></div>
       <div class="note">${ic('shield-alert')}<span>${t('cfg_sec')}</span></div><p class="hint" style="margin:0 0 .7rem">${t('acc_hint')}</p>${accounts().map(accountCard).join('')}</div>
     <div class="card" style="margin-bottom:.85rem"><div class="head"><h3>${ic('sun')}${t('cfg_fleet')} <small>${plants().length}</small></h3><button class="btn pri" data-act="plantEdit" data-v="">${ic('plus')}${t('cfg_add_plant')}</button></div>
       <div class="tblwrap"><table class="tbl"><thead><tr><th>${t('p_id')}</th><th>${t('p_name')}</th><th>${t('p_customer')}</th><th>${t('p_location')}</th><th class="r">kWp</th><th>${t('p_brand')}</th><th>${t('p_model')}</th><th class="r">${t('p_batt')}</th><th>${t('p_status')}</th><th>${t('actions')}</th></tr></thead>
-      <tbody>${plants().map(p => `<tr><td><code>${esc(p.id)}</code></td><td><b>${esc(p.name)}</b></td><td>${esc(p.customer)}</td><td>${esc(p.location)}</td><td class="r num">${fmt(p.kwp, 1)}</td><td>${brandChip(p.brand)}</td><td>${esc(p.model)}</td><td class="r num">${p.battery ? fmt(p.battery, 1) : '–'}</td><td>${statusChip(p.status)}</td>
+      <tbody>${plants().map(p => `<tr><td><code>${esc(p.id)}</code></td><td><b>${esc(p.name)}</b></td><td>${esc(p.customer)}</td><td>${esc(p.location)}</td><td class="r num">${fmt(p.kwp, 1)}</td><td>${brandChip(p.brand)}</td><td>${esc(p.model)}</td><td class="r num">${p.battery ? fmt(p.battery, 1) : '–'}</td><td>${statusChip(statusOf(p))}</td>
         <td class="nowrap"><button class="btn sm" data-act="plantEdit" data-v="${esc(p.id)}" title="${t('edit')}" aria-label="${t('edit')}">${ic('pencil')}</button> <button class="btn sm danger" data-act="plantDel" data-v="${esc(p.id)}" title="${t('del')}" aria-label="${t('del')}">${ic('trash-2')}</button></td></tr>`).join('')}</tbody></table></div></div>
     <div class="card" style="margin-bottom:.85rem"><div class="head"><h3>${ic('sparkles')}${t('cfg_ai')}</h3></div>
       <div class="formgrid"><label class="field"><span>${t('ai_key')}</span><input class="inp" type="password" value="${esc(state.cfg.ai.key)}" data-f="cfg.ai.key" data-re="cfg" autocomplete="new-password" spellcheck="false" placeholder="sk-or-…"></label>
@@ -1551,7 +1767,8 @@ function render() {
   if (state.view === 'config' && !(canEdit() && state.unlocked)) state.view = 'fleet';
   killCharts(); renderTop();
   const v = $('#view'); v.style.animation = 'none'; void v.offsetWidth; v.style.animation = '';
-  v.innerHTML = ({ fleet: viewFleet, customer: viewCustomer, plant: viewPlant, log: viewLog, config: viewConfig })[state.view]();
+  v.innerHTML = (demoOn() ? `<div class="note" style="align-items:center">${ic('flask-conical')}<span style="flex:1">${t('demo_banner')}</span><button class="btn sm" data-act="demo" data-v="">${t('demo_off')}</button></div>` : '')
+    + ({ fleet: viewFleet, customer: viewCustomer, plant: viewPlant, log: viewLog, config: viewConfig })[state.view]();
   if (state.view === 'fleet') renderPlantGrid();
   if (state.view === 'log') renderLogTable();
   if (state.view === 'plant') livePlant();
@@ -1589,7 +1806,7 @@ function userModal(u, isNew) {
   draw();
 }
 function plantModal(p) {
-  const isNew = !p, d = p || { id: 'P-' + String(plants().length + 1).padStart(3, '0'), name: '', customer: '', location: '', lat: 51, kwp: '', brand: 'fronius', model: '', battery: 0, status: 'online', commissioned: new Date().toISOString().slice(0, 10), extId: '', accountId: '', meter: true, mpptWp: '' };
+  const isNew = !p, d = p || { id: (n => { while (state.cfg.plants.some(x => x.id === 'P-' + String(n).padStart(3, '0'))) n++; return 'P-' + String(n).padStart(3, '0'); })(state.cfg.plants.length + 1), name: '', customer: '', location: '', lat: 51, kwp: '', brand: 'fronius', model: '', battery: 0, status: 'online', commissioned: new Date().toISOString().slice(0, 10), extId: '', accountId: '', meter: true, mpptWp: '' };
   const F = (id, lbl, val, attr = '', hint = '') => `<label class="field"><span>${t(lbl)}</span><input class="inp" id="${id}" value="${esc(val)}" ${attr}>${hint ? `<small>${t(hint)}</small>` : ''}</label>`;
   $('#modalRoot').innerHTML = `<div class="overlay" data-act="overlay"><div class="modal" role="dialog" aria-modal="true"><h2>${ic('sun')}${t(isNew ? 'cfg_add_plant' : 'cfg_edit_plant')}</h2><div class="formgrid">
     ${F('pId', 'p_id', d.id, isNew ? '' : 'disabled')}${F('pName', 'p_name', d.name)}${F('pCust', 'p_customer', d.customer, 'list="custList"')}<datalist id="custList">${customers().map(c => `<option value="${esc(c)}">`).join('')}</datalist>
@@ -1653,10 +1870,10 @@ function aiContext() {
   const now = Date.now(), v = state.view, p = v === 'plant' ? plantById(state.selPlant) : null, list = p ? [p] : v === 'customer' ? custPlants() : plants();
   const o = { generated: isoLocal(now), scope: p ? 'single installation' : v === 'customer' ? 'customer ' + state.selCustomer : 'entire fleet', dataSource: srcLabel(),
     kpis: (p ? kpiPlant(Metrics.plant(p, now)) : kpiFleet(Metrics.agg(list, now))).map(k => `${k.lbl}: ${k.val} ${k.unit} (${k.sub})`),
-    installations: list.map(x => { const m = Metrics.plant(x, now); return { id: x.id, name: x.name, customer: x.customer, location: x.location, brand: BRANDS[x.brand].name, model: x.model, kWp: x.kwp, batteryKWh: x.battery || 0, status: x.status, source: m.snap.source,
-      powerKW: r2(m.snap.pv), todayKWh: r2(m.today.e, 1), specificYieldToday: r2(m.spec, 3), monthKWh: r2(m.month.e, 0), yearKWh: r2(m.year.e, 0), prMonthPct: r2(m.pr == null ? null : m.pr * 100, 1) }; }),
+    installations: list.map(x => { const m = Metrics.plant(x, now); return { id: x.id, name: x.name, customer: x.customer, location: x.location, brand: BRANDS[x.brand].name, model: x.model, kWp: x.kwp, batteryKWh: x.battery || 0, status: statusOf(x), source: m.snap.source,
+      powerKW: r2(m.snap.pv), todayKWh: r2(m.today.e, 1), specificYieldToday: r2(m.spec, 3), monthKWh: r2(m.month.e, 0), yearKWh: r2(m.year.e, 0), note: m.snap.source === 'sim' ? 'invented demo values' : m.snap.source === 'none' ? 'no data' : undefined, prMonthPct: r2(m.pr == null ? null : m.pr * 100, 1) }; }),
     notifications: (v === 'log' ? Log.filtered() : Log.all(now).filter(e => !e.plantId || list.some(x => x.id === e.plantId))).slice(0, 30).map(e => ({ time: isoLocal(e.ts), severity: e.sev, installation: e.plant || 'data engine', brand: BRANDS[e.brand].name, code: e.code, description: e.en || Log.desc(e), acknowledged: e.ack })) };
-  if (p) { const m = Metrics.plant(p, now), dk = dkOf(now); o.electrical = paramList(p, m.snap, Metrics.elec(p, m.snap, now)).map(x => x.join(' ')); o.last7DaysKWh = Array.from({ length: 7 }, (_, i) => r2(i === 6 ? m.today.e : Sim.total(p, dk - 6 + i).e, 1)); }
+  if (p) { const m = Metrics.plant(p, now), dk = dkOf(now); if (isSim(p)) o.electrical = paramList(p, m.snap, Metrics.elec(p, m.snap, now)).map(x => x.join(' ')); o.last7DaysKWh = Array.from({ length: 7 }, (_, i) => r2((dayE(p, dk - 6 + i, now) || {}).e, 1)); }
   return JSON.stringify(o);
 }
 async function aiRun(btn) {
@@ -1666,7 +1883,7 @@ async function aiRun(btn) {
     let res;
     try { res = await fetch('https://openrouter.ai/api/v1/chat/completions', { method: 'POST', signal: ctl.signal, headers: { Authorization: 'Bearer ' + state.cfg.ai.key.trim(), 'Content-Type': 'application/json', 'X-Title': 'Solar Fleet Control' },
       body: JSON.stringify({ model: state.cfg.ai.model.trim() || 'openrouter/auto', max_tokens: 1200, messages: [
-        { role: 'system', content: `You are an operations & maintenance analyst for photovoltaic plants. Answer in ${state.lang === 'de' ? 'German' : 'English'}, concisely, in plain text without markdown tables. Use only the supplied data and never invent values. Values whose source is "sim" are simulated, not metered — say so when it matters.` },
+        { role: 'system', content: `You are an operations & maintenance analyst for photovoltaic plants. Answer in ${state.lang === 'de' ? 'German' : 'English'}, concisely, in plain text without markdown tables. Use only the supplied data and never invent values. Values whose source is "sim" are invented demo values and must never be presented as real; "none" means no data.` },
         { role: 'user', content: (q || t('ai_default')) + '\n\nDATA (JSON):\n' + aiContext() }] }) }); }
     catch (e) { throw new ApiError(e.name === 'AbortError' ? 'timeout' : 'ainet'); }
     const j = await res.json().catch(() => null);
@@ -1689,20 +1906,20 @@ function download(name, blob) {
   const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); a.remove();
   setTimeout(() => URL.revokeObjectURL(a.href), 5000); toast(t('ex_done', { f: esc(name) }), 'ok');
 }
-const srcLabel = () => Live.liveCount() ? `${t('badge_live')} ${Live.liveCount()}/${plants().length}` : plants().some(p => Meas.has(p)) ? `${t('badge_imp')} ${plants().filter(p => Meas.has(p)).length}/${plants().length}` : t('badge_sim');
+const srcLabel = () => (k => Live.liveCount() ? `${t('badge_live')} ${Live.liveCount()}/${plants().length}` : k ? `${t('badge_imp')} ${k}/${plants().length}` : t(demoOn() ? 'badge_sim' : 'badge_none'))(plants().filter(p => ['file', 'hist', 'cached'].includes(srcOf(p))).length);
 const Sheets = {
   kpi(list) {
     const a = Metrics.agg(list), rows = [[t('app_title')], [t('x_generated'), isoLocal(Date.now())], [t('x_operator'), `${me().name} (${t('role_' + me().role)})`], [t('x_source'), srcLabel()], [],
-      [t('x_metric'), t('x_value'), t('x_unit')], [t('x_plants_n'), a.n, ''], [t('k_capacity'), r2(a.kwp, 1), 'kWp'], [t('k_power'), r2(a.pw), 'kW'], [t('k_today'), r2(a.eToday, 1), 'kWh'], [t('k_month'), r2(a.eMonth / 1000, 3), 'MWh'], [t('k_year'), r2(a.eYear / 1000, 3), 'MWh'],
-      [t('k_life'), r2(a.eLife / 1000, 1), 'MWh'], [t('k_pr_fleet'), r2(a.pr == null ? null : a.pr * 100, 1), '%'], [t('k_co2'), r2(a.co2Life, 1), 't'], [`${t('k_rev')} (${t('s_mtd')})`, r2(a.revMonth), 'EUR'], [`${t('k_rev')} (${t('today')})`, r2(a.revToday), 'EUR'],
+      [t('x_metric'), t('x_value'), t('x_unit')], [t('x_plants_n'), a.n, ''], [t('k_capacity'), r2(a.kwp, 1), 'kWp'], [t('k_power'), r2(a.pw), 'kW'], [t('k_today'), r2(a.eToday, 1), 'kWh'], [t('k_month'), r2(dv(a.eMonth, 1000), 3), 'MWh'], [t('k_year'), r2(dv(a.eYear, 1000), 3), 'MWh'],
+      [t('k_life'), r2(dv(a.eLife, 1000), 1), 'MWh'], [t('k_pr_fleet'), r2(a.pr == null ? null : a.pr * 100, 1), '%'], [t('k_co2'), r2(a.co2Life, 1), 't'], [`${t('k_rev')} (${t('s_mtd')})`, r2(a.revMonth), 'EUR'], [`${t('k_rev')} (${t('today')})`, r2(a.revToday), 'EUR'],
       [`${t('k_faults')} – ${t('sev_critical')}`, a.crit, ''], [`${t('k_faults')} – ${t('sev_warning')}`, a.warn, ''], [],
       [t('f_customer'), t('x_plants_n'), 'kWp', t('p_live'), t('p_today'), t('p_month'), t('p_pr')]];
-    uniq(list.map(p => p.customer)).forEach(c => { const x = Metrics.agg(list.filter(p => p.customer === c)); rows.push([c, x.n, r2(x.kwp, 1), r2(x.pw), r2(x.eToday, 1), r2(x.eMonth / 1000, 3), r2(x.pr == null ? null : x.pr * 100, 1)]); });
+    uniq(list.map(p => p.customer)).forEach(c => { const x = Metrics.agg(list.filter(p => p.customer === c)); rows.push([c, x.n, r2(x.kwp, 1), r2(x.pw), r2(x.eToday, 1), r2(dv(x.eMonth, 1000), 3), r2(x.pr == null ? null : x.pr * 100, 1)]); });
     return { name: t('sh_kpi'), rows, widths: [38, 22, 12, 18, 18, 18, 14] };
   },
   plants(list) {
     const rows = [[t('p_id'), t('p_name'), t('p_customer'), t('p_location'), t('p_kwp'), t('p_brand'), t('p_model'), t('p_batt'), t('p_status'), t('p_live'), t('p_today'), t('p_spec'), t('p_month'), t('p_life'), t('p_pr'), t('p_comm'), t('x_source')]];
-    list.forEach(p => { const m = Metrics.plant(p); rows.push([p.id, p.name, p.customer, p.location, r2(p.kwp, 1), BRANDS[p.brand].name, p.model, r2(p.battery || 0, 1), t('st_' + p.status), r2(m.snap.pv), r2(m.today.e, 1), r2(m.spec, 3), r2(m.month.e / 1000, 3), r2(m.life / 1000, 1), r2(m.pr == null ? null : m.pr * 100, 1), p.commissioned || '', t('src_' + m.snap.source)]); });
+    list.forEach(p => { const m = Metrics.plant(p); rows.push([p.id, p.name, p.customer, p.location, r2(p.kwp, 1), BRANDS[p.brand].name, p.model, r2(p.battery || 0, 1), t('st_' + statusOf(p)), r2(m.snap.pv), r2(m.today.e, 1), r2(m.spec, 3), r2(dv(m.month.e, 1000), 3), r2(dv(m.life, 1000), 1), r2(m.pr == null ? null : m.pr * 100, 1), p.commissioned || '', t('src_' + m.snap.source)]); });
     return { name: t('sh_plants'), rows, widths: [9, 36, 28, 26, 12, 12, 30, 12, 18, 12, 12, 12, 12, 12, 10, 14, 12], filter: true };
   },
   log(events) {
@@ -1712,12 +1929,13 @@ const Sheets = {
   },
   tel(list) { // today's 15-minute PV power, one column per installation
     const now = Date.now(), dk = dkOf(now), t0 = dkStart(dk), cur = Math.min(95, Math.floor((now - t0) / SLOT)), rows = [[t('l_ts'), ...list.map(p => `${p.id} ${p.name} (kW)`), `Σ ${t('ax_power')}`]];
-    for (let i = 0; i <= cur; i++) { const v = list.map(p => r2(Sim.day(p, dk).pv[i])); rows.push([isoLocal(t0 + i * SLOT), ...v, r2(sum(v))]); }
+    const cv = list.map(p => isSim(p) ? Sim.day(p, dk) : Real.curve(p, dk));
+    for (let i = 0; i <= cur; i++) { const v = cv.map(d => d && d.pv[i] != null ? r2(d.pv[i]) : ''); rows.push([isoLocal(t0 + i * SLOT), ...v, r2(nsum(v, x => typeof x === 'number' ? x : null))]); }
     return { name: t('sh_tel'), rows, widths: [17, ...list.map(() => 16), 14], filter: true };
   },
   daily(list) {
     const now = Date.now(), dk = dkOf(now), rows = [[t('x_date'), ...list.map(p => `${p.id} ${p.name} (kWh)`), `Σ ${t('ax_energy')}`]];
-    for (let d = dk - 29; d <= dk; d++) { const v = list.map(p => r2(d === dk ? Metrics.plant(p, now).today.e : Sim.total(p, d).e, 1)); rows.push([isoLocal(dkStart(d)).slice(0, 10), ...v, r2(sum(v), 1)]); }
+    for (let d = dk - 29; d <= dk; d++) { const v = list.map(p => r2((dayE(p, d, now) || {}).e, 1)); rows.push([isoLocal(dkStart(d)).slice(0, 10), ...v, r2(nsum(v, x => typeof x === 'number' ? x : null), 1)]); }
     return { name: t('sh_daily'), rows, widths: [12, ...list.map(() => 16), 14], filter: true };
   }
 };
@@ -1747,7 +1965,8 @@ function exportCsv(kind) {
     else { // long format: one row per installation and 15-minute slot
       const now = Date.now(), dk = dkOf(now), t0 = dkStart(dk), cur = Math.min(95, Math.floor((now - t0) / SLOT));
       rows = [[t('l_ts'), t('p_id'), t('p_name'), t('p_customer'), t('p_brand'), `${t('d_pv')} (kW)`, `${t('d_load')} (kW)`, `${t('d_grid')} (kW)`, `${t('d_batt')} (kW)`, t('x_soc')]];
-      for (let i = 0; i <= cur; i++) list.forEach(p => { const d = Sim.day(p, dk); rows.push([isoLocal(t0 + i * SLOT), p.id, p.name, p.customer, BRANDS[p.brand].name, r2(d.pv[i]), r2(d.load[i]), r2(d.grid[i]), r2(d.batt[i]), p.battery ? r2(d.soc[i] * 100, 1) : '']); });
+      const cv = list.map(p => isSim(p) ? Sim.day(p, dk) : Real.curve(p, dk)), soc = (p, d, i) => !p.battery || d.soc[i] == null ? '' : r2(isSim(p) ? d.soc[i] * 100 : d.soc[i], 1);
+      for (let i = 0; i <= cur; i++) list.forEach((p, k) => { const d = cv[k]; if (d && d.pv[i] != null) rows.push([isoLocal(t0 + i * SLOT), p.id, p.name, p.customer, BRANDS[p.brand].name, r2(d.pv[i]), r2(d.load[i]), r2(d.grid[i]), r2(d.batt[i]), soc(p, d, i)]); });
     }
     const c = v => typeof v === 'number' ? (de ? String(v).replace('.', ',') : String(v)) : /[";,\n\r]/.test(String(v)) ? `"${String(v).replace(/"/g, '""')}"` : String(v);
     download(`solar_fleet_${kind === 'log' ? 'meldungen' : 'telemetry'}_${stamp()}.csv`, new Blob(['﻿' + rows.map(r => r.map(c).join(sep)).join('\r\n')], { type: 'text/csv;charset=utf-8' }));
@@ -1756,6 +1975,7 @@ function exportCsv(kind) {
 
 /** Render a chart config off-screen in light mode and return it as an <img> tag for the report. */
 function chartImg(cfg, h = 250) {
+  if (!cfg) return `<p style="color:#64748b;margin:4px 0">${t('no_curve')}</p>`;
   if (!window.Chart) return '';
   const cv = document.createElement('canvas'); cv.width = 718; cv.height = h; cv.style.cssText = `width:718px;height:${h}px`; $('#reportStage').appendChild(cv);
   const ch = new Chart(cv, cfg), url = ch.toBase64Image('image/png', 1); ch.destroy(); cv.remove();
@@ -1769,14 +1989,14 @@ function buildReport() {
     title = p.name; subtitle = `${t('rp_plant')} · ${p.customer} · ${p.location}`; kpis = kpiPlant(m); file = `report_${slug(p.id)}_${slug(p.name)}`;
     charts = [[plantChartTitle(tf, p), cfgPlant(p, tf, true, R)]]; if (tf !== 'month') charts.push([plantChartTitle('month', p, now), cfgPlant(p, 'month', true, R, now)]);
     extra = `<div class="rpt-block"><h2>${t('grid_title')}</h2><table><tr><th>${t('p_id')}</th><th>${t('p_brand')}</th><th>${t('p_model')}</th><th>${t('p_kwp')}</th><th>${t('p_batt')}</th><th>${t('p_comm')}</th><th>${t('p_status')}</th></tr>
-      <tr><td>${esc(p.id)}</td><td>${BRANDS[p.brand].name}</td><td>${esc(p.model)}</td><td>${fmt(p.kwp, 1)}</td><td>${p.battery ? fmt(p.battery, 1) : '–'}</td><td>${p.commissioned ? fmtD(new Date(p.commissioned).getTime()) : '–'}</td><td>${t('st_' + p.status)}</td></tr></table></div>
-      <div class="rpt-block"><h2>${t('el_title')}</h2><table><tr><th>${t('x_metric')}</th><th>${t('x_value')}</th><th>${t('x_metric')}</th><th>${t('x_value')}</th></tr>${(l => l.reduce((s, x, i) => i % 2 ? s : s + `<tr><td>${x[0]}</td><td>${x[1]} ${x[2]}</td><td>${l[i + 1] ? l[i + 1][0] : ''}</td><td>${l[i + 1] ? l[i + 1][1] + ' ' + l[i + 1][2] : ''}</td></tr>`, ''))(paramList(p, m.snap, Metrics.elec(p, m.snap, now)))}</table></div>`;
+      <tr><td>${esc(p.id)}</td><td>${BRANDS[p.brand].name}</td><td>${esc(p.model)}</td><td>${fmt(p.kwp, 1)}</td><td>${p.battery ? fmt(p.battery, 1) : '–'}</td><td>${p.commissioned ? fmtD(new Date(p.commissioned).getTime()) : '–'}</td><td>${t('st_' + statusOf(p))}</td></tr></table></div>
+      ${isSim(p) ? `<div class="rpt-block"><h2>${t('el_title')}</h2><table><tr><th>${t('x_metric')}</th><th>${t('x_value')}</th><th>${t('x_metric')}</th><th>${t('x_value')}</th></tr>${(l => l.reduce((s, x, i) => i % 2 ? s : s + `<tr><td>${x[0]}</td><td>${x[1]} ${x[2]}</td><td>${l[i + 1] ? l[i + 1][0] : ''}</td><td>${l[i + 1] ? l[i + 1][1] + ' ' + l[i + 1][2] : ''}</td></tr>`, ''))(paramList(p, m.snap, Metrics.elec(p, m.snap, now)))}</table></div>` : ''}`;
   } else {
     const cust = v === 'customer'; list = cust ? custPlants() : plants();
     title = cust ? state.selCustomer : t('x_fleet'); subtitle = t(cust ? 'rp_customer' : 'rp_fleet'); kpis = kpiFleet(Metrics.agg(list, now)); file = cust ? `report_${slug(state.selCustomer)}` : 'report_fleet';
     charts = cust ? [[t('ch_cust_power'), cfgStack(list, 'plant', true, R)], [t('ch_cust_30'), cfgDaily(list, 30, true, R)]] : [[`${t('ch_stack')} – ${t('by_brand')}`, cfgStack(list, 'brand', true, R)], [t('ch_rank'), cfgRank(list, true, R), 330]];
     extra = `<div class="${cust ? 'rpt-block' : ''}" style="${cust ? '' : 'page-break-before:always'}"><h2>${t('grid_title')}</h2><table><tr><th>${t('p_id')}</th><th>${t('p_name')}</th>${cust ? '' : `<th>${t('f_customer')}</th>`}<th>${t('p_brand')}</th><th>kWp</th><th>${t('c_power')}</th><th>${t('k_today')}</th><th>${t('c_spec')}</th><th>PR</th><th>${t('p_status')}</th></tr>
-      ${list.map(p => { const m = Metrics.plant(p, now); return `<tr><td>${esc(p.id)}</td><td>${esc(p.name)}</td>${cust ? '' : `<td>${esc(p.customer)}</td>`}<td>${BRANDS[p.brand].name}</td><td>${fmt(p.kwp, 1)}</td><td>${fmtP(m.snap.pv).join(' ')}</td><td>${fmtE(m.today.e).join(' ')}</td><td>${fmt(m.spec, 2)}</td><td>${m.pr == null ? '–' : fmt(m.pr * 100, 1) + ' %'}</td><td>${t('st_' + p.status)}</td></tr>`; }).join('')}</table></div>`;
+      ${list.map(p => { const m = Metrics.plant(p, now); return `<tr><td>${esc(p.id)}</td><td>${esc(p.name)}</td>${cust ? '' : `<td>${esc(p.customer)}</td>`}<td>${BRANDS[p.brand].name}</td><td>${fmt(p.kwp, 1)}</td><td>${fmtP(m.snap.pv).join(' ')}</td><td>${fmtE(m.today.e).join(' ')}</td><td>${fmt(m.spec, 2)}</td><td>${m.pr == null ? '–' : fmt(m.pr * 100, 1) + ' %'}</td><td>${t('st_' + statusOf(p))}</td></tr>`; }).join('')}</table></div>`;
   }
   const ev = Log.all(now).filter(e => list.some(p => p.id === e.plantId)).slice(0, 18);
   const html = `<div class="rpt"><div class="rpt-head"><div><div class="k">${esc(subtitle)}</div><h1>${esc(title)}</h1></div><div class="m">${t('app_title')}<br>${t('rp_page')}: ${fmtDT(now)}<br>${t('x_operator')}: ${esc(me().name)} (${t('role_' + me().role)})<br>${t('x_source')}: ${srcLabel()}</div></div>
@@ -1810,7 +2030,7 @@ function exportConfig() {
 }
 function sanitizePlant(p, i) {
   return { id: String(p.id || 'P-' + (i + 1)).slice(0, 24), name: String(p.name || ''), customer: String(p.customer || ''), location: String(p.location || ''), lat: clamp(+p.lat || 51, -70, 70), kwp: Math.max(0.1, +p.kwp || 1),
-    brand: BRANDS[p.brand] ? p.brand : 'fronius', model: String(p.model || ''), battery: Math.max(0, +p.battery || 0), status: STATUSES.includes(p.status) ? p.status : 'online', commissioned: String(p.commissioned || ''), extId: String(p.extId || ''), accountId: String(p.accountId || ''), meter: p.meter !== false && p.meter !== 'false', mpptWp: String(p.mpptWp || '').replace(/[^0-9.,; ]/g, ''), statusSince: +p.statusSince || 0 };
+    brand: BRANDS[p.brand] ? p.brand : 'fronius', model: String(p.model || ''), battery: Math.max(0, +p.battery || 0), status: STATUSES.includes(p.status) ? p.status : 'online', commissioned: String(p.commissioned || ''), extId: String(p.extId || ''), accountId: String(p.accountId || ''), meter: p.meter !== false && p.meter !== 'false', mpptWp: String(p.mpptWp || '').replace(/[^0-9.,; ]/g, ''), statusSince: +p.statusSince || 0, demo: typeof p.demo === 'boolean' ? p.demo : SAMPLE_NAMES.has(String(p.name || '')) };
 }
 function importConfig(text) {
   try {
@@ -1873,20 +2093,23 @@ const Actions = {
   xlsx(el) { exportXlsx(el.dataset.v); }, csv(el) { exportCsv(el.dataset.v); }, pdf(el) { exportPdf(el); },
   async pollNow(el) { el.disabled = true; await Live.poll(true); if (state.view === 'config') render(); },
   async testCred(el) {
-    const c = accounts().find(a => a.id === el.dataset.v); if (!c) return; state.credStatus[c.id] = { testing: true }; state.credOpen[c.id] = true; render();
-    try { const v = await ADAPTERS[c.brand].test(c); state.credStatus[c.id] = { ok: true }; toast(t('cr_ok_msg', { b: esc(c.label), v: fmtP(v.pv || 0).join(' ') }), 'ok'); }
-    catch (e) { state.credStatus[c.id] = { ok: false, kind: e.kind || 'network', detail: e.detail }; toast(`<b>${esc(c.label)}</b>: ${errText(e)}`, 'err', 8000); }
+    const c = accounts().find(a => a.id === el.dataset.v); if (!c) return; state.credStatus[c.id] = { testing: true }; state.credOpen[c.id] = true; state.diag[c.id] = null; render();
+    const r = await diagnose(c); state.diag[c.id] = r.steps;
+    state.credStatus[c.id] = r.ok ? { ok: true } : { ok: false, kind: (r.err && r.err.kind) || 'network', detail: r.err && r.err.detail };
+    toast(r.ok ? `<b>${esc(c.label)}</b>: ${t('cr_ok')}` : `<b>${esc(c.label)}</b>: ${errText(r.err || new ApiError('network'))}`, r.ok ? 'ok' : 'err', r.ok ? 4000 : 8000);
+    if (r.ok) Live.poll().then(() => updateTopLive());
     if (state.view === 'config') render();
   },
+  demo(el) { state.cfg.engine.demo = el.dataset.v ? '1' : ''; state.filters = { q: '', customer: '', brand: '', status: '' }; state.logF.customer = ''; saveCfg(); toast(t(demoOn() ? 'demo_on_toast' : 'demo_off_toast'), demoOn() ? 'warn' : 'ok', 3500); render(); },
   accAdd() { const b = $('#accBrand').value, a = newAccount(b, `${BRANDS[b].name} ${accounts().filter(x => x.brand === b).length + 1}`); accounts().push(a); state.credOpen[a.id] = true; saveCfg(); render(); },
   accDel(el) { const c = accounts().find(a => a.id === el.dataset.v); if (!c || !confirm(t('acc_del_q', { n: c.label }))) return; state.cfg.accounts = accounts().filter(a => a !== c); plants().forEach(p => { if (p.accountId === c.id) p.accountId = ''; }); delete Live.reported[c.id]; saveCfg(); render(); },
   plantEdit(el) { plantModal(el.dataset.v ? plantById(el.dataset.v) : null); },
-  plantDel(el) { const p = plantById(el.dataset.v); if (p && confirm(t('cfg_del_plant', { n: p.name }))) { state.cfg.plants = plants().filter(x => x !== p); delete state.photos[p.id]; Store.set('photos', state.photos); delete state.meas[p.id]; Store.set('meas', state.meas); saveCfg(); render(); } },
+  plantDel(el) { const p = plantById(el.dataset.v); if (p && confirm(t('cfg_del_plant', { n: p.name }))) { state.cfg.plants = state.cfg.plants.filter(x => x !== p); delete state.photos[p.id]; Store.set('photos', state.photos); delete state.meas[p.id]; Store.set('meas', state.meas); saveCfg(); render(); } },
   plantSave(el) {
     const old = el.dataset.v ? plantById(el.dataset.v) : null, g = id => $('#' + id).value.trim();
-    const d = sanitizePlant({ id: old ? old.id : g('pId'), name: g('pName'), customer: g('pCust'), location: g('pLoc'), lat: g('pLat'), kwp: g('pKwp'), brand: g('pBrand'), model: g('pModel'), battery: g('pBatt'), status: g('pStatus'), commissioned: g('pComm'), extId: g('pExt'), accountId: g('pAcc'), meter: g('pMeter'), mpptWp: g('pMppt') }, plants().length);
+    const d = sanitizePlant({ id: old ? old.id : g('pId'), name: g('pName'), customer: g('pCust'), location: g('pLoc'), lat: g('pLat'), kwp: g('pKwp'), brand: g('pBrand'), model: g('pModel'), battery: g('pBatt'), status: g('pStatus'), commissioned: g('pComm'), extId: g('pExt'), accountId: g('pAcc'), meter: g('pMeter'), mpptWp: g('pMppt'), demo: old ? !!old.demo : false }, state.cfg.plants.length);
     if (!g(old ? 'pName' : 'pId') || !d.name || !d.customer || !(+g('pKwp') > 0)) return toast(t('cfg_req'), 'err');
-    if (!old && plantById(d.id)) return toast(t('cfg_id_dup'), 'err');
+    if (!old && state.cfg.plants.some(x => x.id === d.id)) return toast(t('cfg_id_dup'), 'err');
     d.statusSince = d.status === 'online' ? 0 : old && old.status === d.status ? old.statusSince : Date.now();
     if (old) Object.assign(old, d); else state.cfg.plants.push(d);
     saveCfg(); closeModal(); toast(t('cfg_saved'), 'ok', 2000); render();
@@ -1896,7 +2119,7 @@ const Actions = {
   lockNow() { state.unlocked = false; state.view = 'fleet'; render(); },
   pwdSave() { const v = $('#newPwd').value; if (v.length < 4) return toast(t('lock_short'), 'err'); Store.set('cfgPwd', pwdHash(v)); $('#newPwd').value = ''; toast(t('lock_changed'), 'ok'); },
   cfgExport: exportConfig, cfgImport() { $('#impFile').click(); },
-  cfgReset() { if (!confirm(t('cfg_reset_q'))) return; state.cfg = { engine: defaultEngine(), ai: { key: '', model: 'openrouter/auto' }, accounts: defaultAccounts(), plants: defaultPlants() }; state.credStatus = {}; Live.data = {}; Store.del('liveCache'); state.sysEvents = []; Store.set('sysEvents', []); state.acked = {}; Store.set('acked', {}); state.photos = {}; Store.set('photos', {}); state.meas = {}; Store.set('meas', {}); saveCfg(); render(); }
+  cfgReset() { if (!confirm(t('cfg_reset_q'))) return; state.cfg = { engine: defaultEngine(), ai: { key: '', model: 'openrouter/auto' }, accounts: defaultAccounts(), plants: defaultPlants() }; state.credStatus = {}; state.diag = {}; Live.data = {}; Live.hist = {}; Store.del('liveCache'); Store.del('liveHist'); state.sysEvents = []; Store.set('sysEvents', []); state.acked = {}; Store.set('acked', {}); state.photos = {}; Store.set('photos', {}); state.meas = {}; Store.set('meas', {}); saveCfg(); render(); }
 };
 document.addEventListener('click', ev => {
   const el = ev.target.closest('[data-act]');
@@ -1914,6 +2137,7 @@ document.addEventListener('input', ev => {
 document.addEventListener('change', ev => {
   const el = ev.target;
   if (el.id === 'impFile' && el.files[0]) { const r = new FileReader(); r.onload = () => importConfig(String(r.result)); r.readAsText(el.files[0]); el.value = ''; }
+  if (el.id === 'demoSel') Actions.demo({ dataset: { v: el.value } });
   if (el.id === 'dataFile' && el.files[0]) importFile(el.files[0]);
   if (el.closest && el.closest('#impForm') && state.imp) { const im = state.imp; if (el.id === 'impCol') { im.col = +el.value; im.unit = (im.an.cols.find(c => c.idx === im.col) || {}).unit || im.unit; } else { im.pid = $('#impPlant').value; im.unit = $('#impUnit').value; im.cum = $('#impCum').checked; } importModal(); }
   if (el.id === 'tfDate' && el.value) { const v = new Date(el.value + 'T12:00').getTime(); if (isFinite(v)) { state.anchor = Math.min(v, Date.now()); render(); } }

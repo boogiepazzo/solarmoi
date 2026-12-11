@@ -1,7 +1,11 @@
 # Getting real data into the dashboard
 
-The dashboard (`solar_fleet_dashboard.html`) shows simulated values until you give it real data.
-There are four ways to do that. Start with option 3 — it needs nothing but the file itself.
+The dashboard (`solar_fleet_dashboard.html`) shows **only real data**. Installations without data show "–",
+and the header says **NO DATA YET** until data arrives. Nothing is invented unless you switch on
+**Demo data** (Configuration → Data engine, or the button on the empty fleet page); demo mode adds an
+invented sample fleet, marks every invented value "Simulated (demo)" and can be switched off with one click.
+
+There are four ways to bring in real data. Start with option 3 — it needs nothing but the file itself.
 
 | Option | What it is | Needs | Data freshness |
 |---|---|---|---|
@@ -28,8 +32,8 @@ behalf and hands it back. Servers are not bound by that browser rule.
 What happens with the data:
 
 - Daily files (one value per day) and intraday files (5-minute, 15-minute, hourly values) both work.
-- Imported days replace the simulation for that installation. Days you have not imported show as zero;
-  you can switch that to "fill with simulation" on the Configuration tab.
+- Imported days are shown as they are. Days you have not imported stay empty ("–"), never filled in.
+- Lifetime yield of an imported plant is the sum of the imported days, and is labelled that way.
 - The data stays in this browser. Use *Export JSON* on the Configuration tab to pass it to a colleague.
 - The energy-flow diagram and "live power" need live data; with file import they show the imported curve only.
 - Performance ratio is not shown for imported data, because the files contain no irradiation measurement.
@@ -37,6 +41,13 @@ What happens with the data:
 ---
 
 ## Option 1 — Cloudflare relay (free, no installation)
+
+**Already set up:** `https://cors-proxy.moises-a-romero.workers.dev` is live and is the default first proxy in the
+dashboard. It was checked: it forwards the FoxESS key headers unchanged, and FoxESS answers through it.
+That worker is a general-purpose relay that forwards to *any* website, so anyone who finds its address can use it.
+Replacing its code with [`proxy/cloudflare-worker.js`](proxy/cloudflare-worker.js) limits it to the five manufacturer APIs.
+
+To create another one:
 
 1. Create a free account at <https://dash.cloudflare.com/sign-up>.
 2. Go to **Workers & Pages** → **Create** → **Worker** (the "Hello World" starter) → **Deploy**.
@@ -52,6 +63,28 @@ What happens with the data:
 6. Enter the API key and plant IDs for each manufacturer (each account card says where to find them),
    press **Test connection**, then **Poll live APIs now**.
 
+### Several proxies and the connection check
+
+The proxy field takes **one address per line**. The dashboard tries them in order and falls back to the next one
+when a proxy is unreachable, times out or reports its own error; a direct connection is tried last (it is
+normally blocked by the browser). The proxy that worked is tried first next time. Accepted formats:
+
+| Written as | Request sent to |
+|---|---|
+| `https://name.workers.dev` | `https://name.workers.dev/?url=<encoded address>` |
+| `https://name.workers.dev/?url=` (or ending in `=` / `?`) | the line followed by the encoded address |
+| `https://relay.example/fetch?target={url}` | `{url}` replaced by the encoded address |
+| `https://relay.example/raw/` (ending in `/`) | the line followed by the plain address |
+
+**Test connection** on an account card checks every route and says in plain words what happened, for example
+"not reachable", "the proxy works and FoxESS answered, but it rejected the API key", or "connection works".
+The card also warns about typical copy mistakes, such as an API key pasted into the serial-number list.
+
+What a FoxESS "key rejected" means: FoxESS answers a rejected request with a bare HTTP 401 and no explanation.
+Typical causes are a key that was copied incompletely, a key from a different FoxESS account than the one that
+owns the inverter, or a key that was regenerated (which makes the old one invalid). Portal user name and password
+are not used by the FoxESS API at all.
+
 The menu names in Cloudflare change from time to time; look for "Workers" and "Create".
 
 ## Option 4 — Netlify (free; hosts dashboard and relay together)
@@ -66,6 +99,7 @@ The menu names in Cloudflare change from time to time; look for "Workers" and "C
    /proxy?url=
    ```
 
+   When the page runs on a `*.netlify.app` address, `/proxy?url=` is added to the proxy list automatically.
    (If you open the dashboard from somewhere else, such as SharePoint, enter the full address:
    `https://solar-fleet.netlify.app/proxy?url=`.)
 5. Enter API keys and plant IDs as in option 1, step 6.
@@ -98,6 +132,9 @@ Needs an Azure subscription with the right to create a Function App, which usual
 - File import: daily CSV (German number format) and 5-minute Excel, checked against known totals.
 - Relays: all three checked for forwarding, the allowed-address list and browser pre-flight requests;
   the Cloudflare code was also run end to end with the dashboard against a simulated manufacturer.
-- Not tested: real Cloudflare, Netlify or Azure deployments, and real manufacturer accounts.
+- The live worker `cors-proxy.moises-a-romero.workers.dev`: header forwarding checked with an echo service, and a
+  browser request with a dummy FoxESS key reached FoxESS, which answered "key rejected" (HTTP 401).
+- Proxy fallback (dead proxy → working proxy) and the connection check, in a browser against a simulated FoxESS.
+- Not tested: real Netlify or Azure deployments, and real manufacturer keys.
   The file layouts of the real portal exports were not available, so the importer detects columns
   instead of expecting a fixed layout.
